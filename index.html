@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POTREK — Online Studio Photobooth</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gifshot/0.3.2/gifshot.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#FF5A36] selection:text-white">
+
+  <!-- TOP RUNNING TICKER -->
+  <div class="bg-zinc-900 text-[#D9F99D] text-[11px] font-extrabold tracking-widest uppercase py-1.5 overflow-hidden border-b-2 border-zinc-900">
+    <div class="marquee-track flex whitespace-nowrap gap-8">
+      <span>✦ POTREK ONLINE STUDIO BOOTH</span>
+      <span>● 100% PRIVASI AMAN (DIPROSES DI PERANGKATMU)</span>
+      <span>✦ CETAK PHOTO STRIP HD & ANIMASI GIF</span>
+      <span>● GRATIS TANPA INSTALL APLIKASI</span>
+      <span>✦ POTREK ONLINE STUDIO BOOTH</span>
+      <span>● 100% PRIVASI AMAN (DIPROSES DI PERANGKATMU)</span>
+      <span>✦ CETAK PHOTO STRIP HD & ANIMASI GIF</span>
+      <span>● GRATIS TANPA INSTALL APLIKASI</span>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="w-full border-b-2 border-zinc-900 bg-[#FAF8F5]/95 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <button id="btn-logo-home" class="flex items-center gap-3 text-left group">
+        <span class="w-10 h-10 rounded-xl bg-[#FF5A36] border-2 border-zinc-900 neo-shadow-sm flex items-center justify-center text-white font-bold text-lg group-hover:-rotate-6 transition">✦</span>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-xl tracking-tight leading-none">POTREK</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-[#D9F99D] border border-zinc-900 rounded">BOOTH</span>
+          </div>    
+          <span class="text-[11px] font-semibold text-zinc-500">Potret & Cekrek Instan</span>
+        </div>
+      </button>
+
+      <div id="step-indicator" class="hidden md:flex items-center gap-2 text-xs font-bold">
+        <span data-step-badge="1" class="step-pill active">1. Ambil Foto</span>
+        <span class="text-zinc-400">→</span>
+        <span data-step-badge="2" class="step-pill">2. Desain Strip</span>
+        <span class="text-zinc-400">→</span>
+        <span data-step-badge="3" class="step-pill">3. Simpan</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="#cara-pakai" class="hidden sm:inline-block px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-[#FAF8F5] text-xs font-bold hover:bg-zinc-200 transition">
+          Cara Pakai
+        </a>
+        <button id="btn-sound-toggle" class="px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-white text-xs font-bold hover:bg-zinc-100 transition">
+          🔊 SFX: ON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HALAMAN DEPAN (LANDING PAGE) -->
+  <main id="landing-view" class="flex-1">
+    <section class="max-w-6xl mx-auto px-4 pt-10 pb-14 md:pt-14 md:pb-20 grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-zinc-900 neo-shadow-sm text-xs font-extrabold uppercase tracking-wider">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Bilik Foto Digital · Siap Pakai</span>
+        </div>
+
+        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.06] text-zinc-900">
+          Gaya Bebas di Depan Kamera, Jadi <span class="relative inline-block px-2 bg-[#D9F99D] border-2 border-zinc-900 rounded-xl -rotate-1">Photo Strip</span> Instan.
+        </h1>
+
+        <p class="text-zinc-600 text-base sm:text-lg max-w-xl leading-relaxed">
+          Tidak perlu antre di mall. Gunakan webcam atau kamera HP, tempel stiker estetik sesuka hati, pilih puluhan bingkai, lalu unduh hasilnya dalam format <strong>HD PNG</strong> maupun animasi <strong>.GIF</strong>.
+        </p>
+
+        <div class="bg-white border-2 border-zinc-900 rounded-2xl p-4 neo-shadow-sm space-y-3 max-w-xl">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Langkah 1 — Pilih Format Cetakan:</p>
+            <span class="text-[11px] font-bold text-[#FF5A36]">Gratis · 100% Lokal</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5" id="landing-layout-choices">
+            <button data-layout="4-strip" class="layout-card active">
+              <span class="text-base mb-0.5">🎞️</span>
+              <span class="font-extrabold text-xs sm:text-sm">4 Shots Strip</span>
+              <span class="text-[11px] text-zinc-500">Memanjang</span>
+            </button>
+            <button data-layout="3-strip" class="layout-card">
+              <span class="text-base mb-0.5">📸</span>
+              <span class="font-extrabold text-xs sm:text-sm">3 Shots Strip</span>
+              <span class="text-[11px] text-zinc-500">Ringkas</span>
+            </button>
+            <button data-layout="2x2-grid" class="layout-card">
+              <span class="text-base mb-0.5">🪟</span>
+              <span class="font-extrabold text-xs sm:text-sm">2×2 Grid</span>
+              <span class="text-[11px] text-zinc-500">Kolase kotak</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-1 flex flex-wrap items-center gap-4">
+          <button id="btn-enter-camera" class="px-7 py-4 rounded-2xl bg-[#FF5A36] text-white font-extrabold text-base border-2 border-zinc-900 neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition flex items-center gap-2">
+            <span>📷 Masuk Bilik Kamera</span>
+            <span>→</span>
+          </button>
+          <button id="btn-enter-upload" class="px-6 py-4 rounded-2xl bg-white text-zinc-900 font-extrabold text-base border-2 border-zinc-900 neo-shadow-sm hover:bg-zinc-100 transition">
+            🖼️ Upload dari Galeri
+          </button>
+        </div>
+      </div>
+
+      <!-- KARTU PRATINJAU STRIP 3D INTERAKTIF -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+        <div class="relative">
+          <span class="floating-badge -top-5 -left-6 bg-[#D9F99D] rotate-[-10deg]">✨ Free-Drag Stiker</span>
+          <span class="floating-badge -bottom-4 -right-5 bg-[#FDE047] rotate-[8deg]">🎞️ Auto GIF</span>
+
+          <div class="hidden sm:block absolute inset-0 bg-zinc-900 rounded-3xl translate-x-4 translate-y-3 rotate-6"></div>
+
+          <div id="hero-strip-card" class="relative bg-[#FFF7ED] border-2 border-zinc-900 rounded-3xl p-4 neo-shadow -rotate-2 hover:rotate-0 transition duration-300 w-72 sm:w-80">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-dashed border-zinc-400">
+              <span class="text-[10px] font-extrabold uppercase tracking-widest opacity-70">TICKET #026 · LIVE PREVIEW</span>
+              <span class="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-bold">HD</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="h-24 rounded-xl bg-gradient-to-tr from-amber-200 via-orange-100 to-rose-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
+                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 01</span>
+                <span class="text-4xl">✌️😄</span>
+              </div>
+              <div class="h-24 rounded-xl bg-gradient-to-tr from-lime-200 via-emerald-100 to-teal-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
+                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 02</span>
+                <span class="text-4xl">🫰✨</span>
+              </div>
+              <div class="h-24 rounded-xl bg-gradient-to-tr from-violet-200 via-fuchsia-100 to-sky-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
+                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 03</span>
+                <span class="text-4xl">😎🔥</span>
+              </div>
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-dashed border-zinc-400 flex justify-between items-center text-xs font-extrabold">
+              <span>POTREK STUDIO</span>
+              <span>10 DES 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-7 flex items-center gap-2 bg-white px-3 py-2 rounded-full border-2 border-zinc-900 neo-shadow-sm">
+          <span class="text-[11px] font-extrabold text-zinc-500 pl-1">Coba Tema:</span>
+          <button data-demo-bg="#FFF7ED" data-demo-text="#18181B" class="w-5 h-5 rounded-full bg-[#FFF7ED] border-2 border-zinc-900" title="Editorial Cream"></button>
+          <button data-demo-bg="#18181B" data-demo-text="#FAFAFA" class="w-5 h-5 rounded-full bg-[#18181B] border-2 border-zinc-900" title="Midnight Noir"></button>
+          <button data-demo-bg="#FFE4E6" data-demo-text="#881337" class="w-5 h-5 rounded-full bg-[#FFE4E6] border-2 border-zinc-900" title="Sakura Pink"></button>
+          <button data-demo-bg="#ECFCCB" data-demo-text="#1A2E05" class="w-5 h-5 rounded-full bg-[#ECFCCB] border-2 border-zinc-900" title="Matcha Pop"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-pakai" class="border-t-2 border-zinc-900 bg-white py-12">
+      <div class="max-w-6xl mx-auto px-4 space-y-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF5A36]">Alur Cepat</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-zinc-900">Cara Bikin Photo Strip di POTREK</h2>
+          </div>
+          <p class="text-xs font-bold text-zinc-500">Semua proses berjalan langsung di browser tanpa upload ke server.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+            <span class="inline-block px-3 py-1 rounded-lg bg-[#D9F99D] border border-zinc-900 text-xs font-extrabold">01 · JEPRET / UPLOAD</span>
+            <h3 class="font-display font-bold text-lg">Ambil 3–4 Gaya Terbaik</h3>
+            <p class="text-xs text-zinc-600 leading-relaxed">Pakai fitur Auto-Snap dengan hitung mundur otomatis, atau pilih foto terbaik dari galeri HP dan laptop.</p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+            <span class="inline-block px-3 py-1 rounded-lg bg-[#FDE047] border border-zinc-900 text-xs font-extrabold">02 · KUSTOMISASI BEBAS</span>
+            <h3 class="font-display font-bold text-lg">Geser Stiker & Atur Bingkai</h3>
+            <p class="text-xs text-zinc-600 leading-relaxed">Klik stiker untuk menempelkannya, lalu geser bebas di atas strip, atur ukuran serta kemiringannya.</p>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+            <span class="inline-block px-3 py-1 rounded-lg bg-[#FF5A36] text-white border border-zinc-900 text-xs font-extrabold">03 · UNDUH INSTAN</span>
+            <h3 class="font-display font-bold text-lg">Simpan PNG HD & Animasi GIF</h3>
+            <p class="text-xs text-zinc-600 leading-relaxed">Unduh hasil cetakan resolusi tinggi siap cetak atau bagikan versi animasi bergerak (.GIF) ke media sosial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- STUDIO WORKSPACE (3 LANGKAH) -->
+  <section id="studio-view" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- LANGKAH 1: AMBIL FOTO / UPLOAD -->
+    <div id="step-1" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex rounded-xl border-2 border-zinc-900 bg-white p-1 neo-shadow-sm">
+          <button id="tab-camera" class="px-4 py-2 rounded-lg text-xs font-extrabold bg-zinc-900 text-white transition">📷 Kamera Live</button>
+          <button id="tab-upload" class="px-4 py-2 rounded-lg text-xs font-extrabold text-zinc-700 hover:bg-zinc-100 transition">🖼️ Upload Galeri</button>
+        </div>
+
+        <div class="flex items-center gap-2 bg-white border-2 border-zinc-900 rounded-xl px-3.5 py-2 neo-shadow-sm">
+          <span class="text-xs font-bold text-zinc-500">💡 Ide Pose:</span>
+          <span id="pose-text" class="text-xs font-extrabold text-zinc-900">Peace Sign & Senyum Lebar ✌️</span>
+          <button id="btn-next-pose" class="px-2 py-0.5 rounded bg-[#D9F99D] border border-zinc-900 text-[11px] font-extrabold ml-1">Acak</button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8">
+          <div id="camera-panel" class="bg-zinc-950 rounded-3xl border-2 border-zinc-900 neo-shadow overflow-hidden relative">
+            <div class="relative aspect-[4/3] bg-zinc-900 flex items-center justify-center overflow-hidden">
+              <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover video-mirrored"></video>
+
+              <div class="pointer-events-none absolute inset-4 border border-white/25 rounded-2xl flex flex-col justify-between p-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-1 rounded-full bg-black/60 text-white text-[10px] font-extrabold tracking-wider flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span> POTREK CAM
+                  </span>
+                  <span class="px-2 py-0.5 rounded bg-black/60 text-white/80 text-[10px] font-mono">4:3 STUDIO</span>
+                </div>
+                <div class="flex justify-between text-white/40 text-xs font-mono">
+                  <span>└</span>
+                  <span>┘</span>
+                </div>
+              </div>
+
+              <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/45 backdrop-blur-[2px] flex items-center justify-center">
+                <span id="countdown-number" class="font-display text-8xl font-bold text-[#D9F99D] drop-shadow-[0_4px_0_#18181B]">3</span>
+              </div>
+
+              <div id="flash-overlay" class="pointer-events-none absolute inset-0 bg-white opacity-0"></div>
+
+              <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-white p-6 text-center bg-zinc-900 z-10">
+                <div class="w-14 h-14 rounded-2xl bg-[#FF5A36] border-2 border-white flex items-center justify-center text-2xl mb-3">📷</div>
+                <p class="font-display font-bold text-lg mb-1">Kamera Belum Aktif</p>
+                <p class="text-xs text-zinc-400 mb-4 max-w-xs">Klik tombol di bawah lalu pilih <strong>Allow / Izinkan</strong> pada notifikasi browser.</p>
+                <button id="btn-start-camera" class="px-5 py-2.5 rounded-xl bg-[#D9F99D] text-zinc-900 text-xs font-extrabold border-2 border-white hover:scale-105 transition">
+                  Nyalakan Kamera Sekarang
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 bg-white border-t-2 border-zinc-900 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-timer" class="ctrl-btn">⏱️ Timer: 3s</button>
+                <button id="btn-mirror" class="ctrl-btn">🪞 Mirror: ON</button>
+                <button id="btn-flip" class="ctrl-btn">🔄 Balik Kamera</button>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button id="btn-snap-one" class="px-4 py-2.5 rounded-xl bg-white border-2 border-zinc-900 text-xs font-extrabold hover:bg-zinc-100 transition">
+                  Jepret 1 Foto
+                </button>
+                <button id="btn-snap-auto" class="px-5 py-2.5 rounded-xl bg-[#FF5A36] text-white border-2 border-zinc-900 neo-shadow-sm text-xs font-extrabold hover:opacity-95 transition">
+                  ⚡ Auto-Snap Semua
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="upload-panel" class="hidden bg-white rounded-3xl border-2 border-zinc-900 neo-shadow p-8 text-center">
+            <label for="file-input" class="block border-2 border-dashed border-zinc-400 hover:border-zinc-900 rounded-2xl p-10 cursor-pointer transition bg-[#FAF8F5]">
+              <div class="text-4xl mb-3">📁</div>
+              <p class="font-display font-bold text-lg text-zinc-900">Pilih Foto dari Galeri</p>
+              <p class="text-xs text-zinc-500 mt-1">Mendukung JPG, PNG, WebP (maksimal sesuai jumlah slot aktif)</p>
+              <span class="inline-block mt-4 px-5 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-extrabold">Pilih File</span>
+            </label>
+            <input id="file-input" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-3xl border-2 border-zinc-900 neo-shadow p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-bold text-base">Slot Foto (<span id="slot-count-label">0/4</span>)</h2>
+            <button id="btn-clear-all" class="text-xs font-bold text-rose-600 hover:underline">Reset Semua</button>
+          </div>
+          <div id="slot-thumbnails" class="grid grid-cols-2 gap-3"></div>
+          <button id="btn-to-step-2" disabled class="w-full py-3.5 rounded-2xl bg-zinc-900 text-white font-extrabold text-sm disabled:opacity-40 disabled:cursor-not-allowed hover:bg-zinc-800 transition">
+            Lanjut Desain Strip →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANGKAH 2: EDIT SLOT, STIKER BEBAS & DESAIN STRIP -->
+    <div id="step-2" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button id="btn-back-step-1" class="px-4 py-2 rounded-xl bg-white border-2 border-zinc-900 text-xs font-extrabold hover:bg-zinc-100">← Kembali ke Foto</button>
+        <button id="btn-to-step-3" class="px-6 py-2.5 rounded-xl bg-[#FF5A36] text-white border-2 border-zinc-900 neo-shadow-sm text-xs font-extrabold">
+          Selesai & Simpan Hasil →
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- KANVAS STRIP INTERAKTIF (BISA SERET STIKER & KLIK SLOT) -->
+        <div class="lg:col-span-5 flex flex-col items-center bg-white rounded-3xl border-2 border-zinc-900 neo-shadow p-5 sticky top-20">
+          <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3">
+            <span class="px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-zinc-300 text-[11px] font-bold text-zinc-600">
+              👆 Klik foto untuk Zoom · Seret stiker untuk geser posisi
+            </span>
+          </div>
+          <canvas id="strip-canvas" class="max-w-full h-auto rounded-lg shadow-md cursor-grab active:cursor-grabbing border border-zinc-200 touch-none"></canvas>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <!-- EDITOR PER-SLOT FOTO -->
+          <div class="bg-[#D9F99D]/55 rounded-2xl border-2 border-zinc-900 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider">Edit Slot Foto #<span id="active-slot-num">1</span></span>
+              <div class="flex gap-2">
+                <label class="px-2.5 py-1 rounded-lg bg-white border border-zinc-900 text-[11px] font-bold cursor-pointer hover:bg-zinc-100">
+                  Ganti Foto
+                  <input id="replace-slot-input" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="btn-retake-slot" class="px-2.5 py-1 rounded-lg bg-zinc-900 text-white text-[11px] font-bold">Foto Ulang</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 text-xs font-bold">
+              <div>
+                <label class="block mb-1">Zoom (<span id="zoom-val">1.0</span>x)</label>
+                <input id="range-zoom" type="range" min="1" max="2.2" step="0.05" value="1" class="w-full accent-[#FF5A36]" />
+              </div>
+              <div>
+                <label class="block mb-1">Geser X</label>
+                <input id="range-pan-x" type="range" min="-100" max="100" step="2" value="0" class="w-full accent-[#FF5A36]" />
+              </div>
+              <div>
+                <label class="block mb-1">Geser Y</label>
+                <input id="range-pan-y" type="range" min="-100" max="100" step="2" value="0" class="w-full accent-[#FF5A36]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. STIKER ESTETIK & CUSTOM PLACEMENT -->
+          <div class="bg-white rounded-2xl border-2 border-zinc-900 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-sm">1. Stiker Estetik (Klik untuk Tempel & Seret)</h3>
+                <p class="text-[11px] text-zinc-500">Bisa ditempel lebih dari satu & digeser bebas di seluruh area strip</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label class="px-2.5 py-1.5 rounded-xl bg-[#D9F99D] border-2 border-zinc-900 text-[11px] font-extrabold cursor-pointer hover:opacity-90">
+                  + Upload PNG
+                  <input id="custom-sticker-upload" type="file" accept="image/png,image/webp,image/svg+xml" class="hidden" />
+                </label>
+                <button id="btn-clear-stickers" class="px-2.5 py-1.5 rounded-xl bg-zinc-100 border-2 border-zinc-900 text-[11px] font-bold text-rose-600 hover:bg-rose-50">
+                  Hapus Semua
+                </button>
+              </div>
+            </div>
+
+            <!-- KATEGORI STIKER -->
+            <div id="sticker-categories" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- GRID PILIHAN STIKER -->
+            <div id="sticker-grid" class="grid grid-cols-5 sm:grid-cols-6 gap-2 max-h-40 overflow-y-auto p-1 bg-[#FAF8F5] rounded-xl border border-zinc-200"></div>
+
+            <!-- KONTROL STIKER YANG SEDANG DIPILIH DI KANVAS -->
+            <div id="active-sticker-controls" class="hidden bg-[#FFF7ED] border-2 border-zinc-900 rounded-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF5A36]">✦ Atur Stiker Terpilih</span>
+                <div class="flex gap-1.5">
+                  <button id="btn-duplicate-sticker" class="px-2.5 py-1 rounded-lg bg-white border border-zinc-900 text-[11px] font-bold hover:bg-zinc-100">Duplikat</button>
+                  <button id="btn-delete-sticker" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white border border-zinc-900 text-[11px] font-bold">Hapus</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+                <div>
+                  <label class="block mb-1">Ukuran Stiker (<span id="sticker-size-val">16</span>%)</label>
+                  <input id="range-sticker-size" type="range" min="0.07" max="0.42" step="0.01" value="0.16" class="w-full accent-[#FF5A36]" />
+                </div>
+                <div>
+                  <label class="block mb-1">Putar / Miring (<span id="sticker-rot-val">0</span>°)</label>
+                  <input id="range-sticker-rot" type="range" min="-180" max="180" step="3" value="0" class="w-full accent-[#FF5A36]" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. TEMPLATE BINGKAI -->
+          <div class="bg-white rounded-2xl border-2 border-zinc-900 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-bold text-sm">2. Template Bingkai</h3>
+              <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                <span>Warna Bebas:</span>
+                <input id="custom-color-picker" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border border-zinc-900" />
+              </label>
+            </div>
+            <div id="template-categories" class="flex flex-wrap gap-1.5"></div>
+            <div id="template-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+
+         <!-- 3. FILTER FILM & CAPTION -->
+          <div class="bg-white rounded-2xl border-2 border-zinc-900 p-4 space-y-3">
+            <h3 class="font-display font-bold text-sm">3. Film Filter & Teks Bingkai</h3>
+            <div id="filter-categories" class="flex flex-wrap gap-1.5"></div>
+            <div id="filter-list" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto pr-1"></div>
+
+            <div class="grid sm:grid-cols-3 gap-2.5 pt-2">
+              <input id="caption-input" type="text" maxlength="28" value="POTREK STUDIO" placeholder="Tulis caption strip..." class="sm:col-span-2 px-3 py-2 rounded-xl border-2 border-zinc-900 text-xs font-bold" />
+              <label class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl border-2 border-zinc-900 text-xs font-bold cursor-pointer bg-zinc-50">
+                <input id="toggle-date" type="checkbox" checked />
+                <span>Tanggal</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANGKAH 3: UNDUH PNG & GIF -->
+    <div id="step-3" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <button id="btn-back-step-2" class="px-4 py-2 rounded-xl bg-white border-2 border-zinc-900 text-xs font-extrabold">← Edit Desain Lagi</button>
+        <button id="btn-new-session" class="px-4 py-2 rounded-xl bg-white border-2 border-zinc-900 text-xs font-extrabold">Potrek Baru</button>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-8 items-center bg-white rounded-3xl border-2 border-zinc-900 neo-shadow p-6 md:p-10">
+        <div class="md:col-span-6 flex justify-center">
+          <canvas id="final-canvas" class="max-h-[520px] w-auto rounded-xl shadow-xl border border-zinc-200"></canvas>
+        </div>
+
+        <div class="md:col-span-6 space-y-5">
+          <span class="inline-block px-3 py-1 rounded-full bg-[#D9F99D] border border-zinc-900 text-xs font-extrabold">Siap Disimpan!</span>
+          <h2 class="font-display text-3xl font-bold text-zinc-900">Hasil POTREK Sudah Jadi ✨</h2>
+          <p class="text-sm text-zinc-600 leading-relaxed">
+            Unduh sebagai gambar resolusi tinggi (PNG) atau buat animasi bergerak (.GIF) yang otomatis berputar saat dibagikan.
+          </p>
+
+          <div class="space-y-3 pt-2">
+            <button id="btn-download-png" class="w-full py-4 rounded-2xl bg-[#FF5A36] text-white font-extrabold text-sm border-2 border-zinc-900 neo-shadow hover:translate-x-[1px] hover:translate-y-[1px] transition">
+              ⬇️ Unduh Photo Strip (HD PNG)
+            </button>
+
+            <button id="btn-export-gif" class="w-full py-3.5 rounded-2xl bg-zinc-900 text-white font-extrabold text-sm border-2 border-zinc-900 hover:bg-zinc-800 transition">
+              🎞️ Buat & Unduh Animasi (.GIF)
+            </button>
+          </div>
+
+          <p id="export-status" class="text-xs font-bold text-emerald-700 hidden"></p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t-2 border-zinc-900 bg-[#FAF8F5] py-4 text-center text-xs font-bold text-zinc-500">
+    POTREK STUDIO · Semua foto diproses secara lokal di browser Anda
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-demo-bg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const card = document.getElementById("hero-strip-card");
+        if (!card) return;
+        card.style.backgroundColor = btn.dataset.demoBg;
+        card.style.color = btn.dataset.demoText;
+      });
+    });
+  </script>
+
+  <!-- URUTAN LOAD MODUL -->
+  <script src="js/data-templates.js"></script>
+  <script src="js/data-stickers.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
