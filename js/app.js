@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function renderTemplateGrid() {
+function renderTemplateGrid() {
     const cat = Renderer.state.templateCategory;
     const list =
       cat === "Semua"
@@ -168,8 +168,8 @@ document.addEventListener("DOMContentLoaded", () => {
     tplContainer.innerHTML = list
       .map(
         (t) => `
-        <button data-tpl-id="${t.id}" class="p-2.5 rounded-xl border-2 ${Renderer.state.templateId === t.id ? "border-[#FF5A36] bg-[#FFF7ED]" : "border-zinc-900"} text-left text-xs font-extrabold flex items-center gap-2 hover:bg-zinc-50 transition">
-          <span class="w-4 h-4 rounded-full border border-zinc-900 shrink-0" style="background:${t.bg}"></span>
+        <button data-tpl-id="${t.id}" class="p-2 rounded-xl border-2 ${Renderer.state.templateId === t.id ? "border-[#FF5A36] bg-[#FFF7ED]" : "border-zinc-900 bg-white"} text-left text-xs font-extrabold flex items-center gap-2 hover:bg-zinc-50 transition">
+          <span class="w-5 h-5 rounded-full border border-zinc-900 shrink-0 flex items-center justify-center text-[10px]" style="background:${t.preview || t.bg}">${t.icon || ""}</span>
           <span class="truncate">${t.name}</span>
         </button>`
       )

@@ -109,7 +109,7 @@ Potrek.Renderer = {
       Potrek.Templates.ITEMS.find((t) => t.id === this.state.templateId) ||
       Potrek.Templates.ITEMS[0];
     return this.state.customBg
-      ? { ...tpl, bg: this.state.customBg, pattern: "none", overlaySrc: null }
+      ? { ...tpl, bg: this.state.customBg, bg2: null, pattern: "none", slotStyle: "clean", decor: "none", overlaySrc: null }
       : tpl;
   },
 
@@ -237,42 +237,232 @@ Potrek.Renderer = {
     targetCtx.drawImage(tmp, x, y, slotW, slotH);
   },
 
+  drawFourPointStar(ctx, cx, cy, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r);
+    ctx.quadraticCurveTo(cx, cy, cx + r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r);
+    ctx.quadraticCurveTo(cx, cy, cx - r, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r);
+    ctx.fill();
+    ctx.restore();
+  },
+
+  drawSmiley(ctx, cx, cy, r, fill = "#FACC15") {
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = "#18181B";
+    ctx.lineWidth = Math.max(1.5, r * 0.08);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#18181B";
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.32, cy - r * 0.18, r * 0.1, r * 0.18, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + r * 0.32, cy - r * 0.18, r * 0.1, r * 0.18, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy + r * 0.05, r * 0.52, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  traceCloudPath(ctx, x, y, w, h) {
+    const r = Math.min(w, h) * 0.13;
+    const cols = Math.max(4, Math.round(w / (r * 1.45)));
+    const rows = Math.max(3, Math.round(h / (r * 1.45)));
+    const stepX = (w - r * 2) / cols;
+    const stepY = (h - r * 2) / rows;
+
+    ctx.beginPath();
+    ctx.roundRect(x + r * 0.7, y + r * 0.7, w - r * 1.4, h - r * 1.4, r);
+    for (let i = 0; i <= cols; i++) {
+      ctx.arc(x + r + i * stepX, y + r * 0.85, r * 0.85, 0, Math.PI * 2);
+      ctx.arc(x + r + i * stepX, y + h - r * 0.85, r * 0.85, 0, Math.PI * 2);
+    }
+    for (let j = 0; j <= rows; j++) {
+      ctx.arc(x + r * 0.85, y + r + j * stepY, r * 0.85, 0, Math.PI * 2);
+      ctx.arc(x + w - r * 0.85, y + r + j * stepY, r * 0.85, 0, Math.PI * 2);
+    }
+  },
+
+  drawSlotChrome(ctx, x, y, slotW, slotH, index, tpl, targetWidth) {
+    const style = tpl.slotStyle || "clean";
+
+    if (style === "win95") {
+      const barH = Math.max(14, Math.round(slotH * 0.12));
+      const pad = Math.max(3, Math.round(targetWidth * 0.01));
+      const titles = ["POTREK.EXE", "GEOCITIES", "MERRY_MOTION", "SNAP_98.JPG"];
+
+      // Bingkai luar jendela abu-abu klasik
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = Math.max(1.5, targetWidth * 0.005);
+      ctx.fillStyle = "#E4E4E7";
+      ctx.fillRect(x - pad, y - barH - pad, slotW + pad * 2, slotH + barH + pad * 2);
+      ctx.strokeRect(x - pad, y - barH - pad, slotW + pad * 2, slotH + barH + pad * 2);
+
+      // Title bar gradien biru-ungu
+      const grad = ctx.createLinearGradient(x, y - barH, x + slotW, y - barH);
+      grad.addColorStop(0, "#1D4ED8");
+      grad.addColorStop(1, "#7C3AED");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y - barH, slotW, barH - 2);
+
+      // Teks judul jendela
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `700 ${Math.max(8, Math.round(barH * 0.56))}px monospace`;
+      ctx.textAlign = "left";
+      ctx.fillText(titles[index % titles.length], x + 5, y - barH * 0.3);
+
+      // Tombol minimize, maximize, close
+      const btnS = barH - 5;
+      ["_", "□", "×"].forEach((sym, bi) => {
+        const bx = x + slotW - (3 - bi) * (btnS + 2);
+        const by = y - barH + 1.5;
+        ctx.fillStyle = "#E4E4E7";
+        ctx.fillRect(bx, by, btnS, btnS);
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(bx, by, btnS, btnS);
+        ctx.fillStyle = "#18181B";
+        ctx.textAlign = "center";
+        ctx.fillText(sym, bx + btnS / 2, by + btnS * 0.78);
+      });
+    } else if (style === "polaroid-thin") {
+      const b = Math.max(4, Math.round(targetWidth * 0.014));
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(x - b, y - b, slotW + b * 2, slotH + b * 2.2);
+      ctx.strokeStyle = "rgba(0,0,0,0.12)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - b, y - b, slotW + b * 2, slotH + b * 2.2);
+    } else if (style === "rounded-white") {
+      const b = Math.max(3, Math.round(targetWidth * 0.01));
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = b;
+      ctx.beginPath();
+      ctx.roundRect(x, y, slotW, slotH, Math.round(targetWidth * 0.04));
+      ctx.stroke();
+    }
+  },
+
   drawBackground(ctx, w, h, tpl) {
-    ctx.fillStyle = tpl.bg;
+    if (tpl.bg2) {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, tpl.bg);
+      grad.addColorStop(1, tpl.bg2);
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = tpl.bg;
+    }
     ctx.fillRect(0, 0, w, h);
 
-    if (tpl.pattern === "dots") {
-      ctx.fillStyle = "rgba(244, 63, 94, 0.14)";
-      for (let y = 16; y < h; y += 26) {
-        for (let x = 16; x < w; x += 26) {
+    const step = Math.max(16, Math.round(w * 0.065));
+
+    if (tpl.pattern === "composition") {
+      // Motif buku komposisi marmer hitam-putih
+      ctx.fillStyle = "#FFFFFF";
+      for (let i = 0; i < 420; i++) {
+        const cx = ((i * 97 + (i % 7) * 31) % 100) * (w / 100);
+        const cy = ((i * 53 + (i % 11) * 19) % 100) * (h / 100);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, (i % 4 + 2) * (w * 0.004), (i % 3 + 1.5) * (w * 0.003), i * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#18181B";
+      for (let i = 0; i < 220; i++) {
+        const cx = ((i * 61 + 17) % 100) * (w / 100);
+        const cy = ((i * 89 + 23) % 100) * (h / 100);
+        ctx.beginPath();
+        ctx.arc(cx, cy, (i % 3 + 1) * (w * 0.0025), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (tpl.pattern === "rainbow-wave") {
+      // Gelombang pelangi vertikal di sisi kiri
+      const colors = ["#F43F5E", "#FB923C", "#FACC15", "#4ADE80", "#38BDF8"];
+      colors.forEach((col, ci) => {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let y = 0; y <= h; y += 12) {
+          const wx = w * (0.14 - ci * 0.022) + Math.sin(y * 0.035 + ci * 0.4) * (w * 0.028);
+          ctx.lineTo(wx, y);
+        }
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        ctx.fill();
+      });
+    } else if (tpl.pattern === "torn-kraft") {
+      // Sobekan kertas cokelat kraft di bagian bawah strip
+      const tearY = h * 0.62;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(0, tearY - 6);
+      for (let x = 0; x <= w; x += 14) {
+        ctx.lineTo(x, tearY - 6 + Math.sin(x * 0.25) * 4 + (x % 28 === 0 ? -3 : 2));
+      }
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#C69C72";
+      ctx.beginPath();
+      ctx.moveTo(0, tearY);
+      for (let x = 0; x <= w; x += 14) {
+        ctx.lineTo(x, tearY + Math.sin(x * 0.25) * 4 + (x % 28 === 0 ? -3 : 2));
+      }
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+    } else if (tpl.pattern === "dual-checker") {
+      // Bingkai kotak catur tosca & pink di tepi strip
+      const sq = Math.max(10, Math.round(w * 0.036));
+      for (let y = 0; y < h; y += sq) {
+        for (let x = 0; x < w; x += sq) {
+          const isEdge = x < sq * 2 || x >= w - sq * 2 || y < sq * 2 || y >= h - sq * 3;
+          if (!isEdge) continue;
+          const even = (Math.floor(x / sq) + Math.floor(y / sq)) % 2 === 0;
+          ctx.fillStyle = even ? "#2DD4BF" : "#F472B6";
+          ctx.fillRect(x, y, sq, sq);
+        }
+      }
+    } else if (tpl.pattern === "dots") {
+      ctx.fillStyle = tpl.accent || "rgba(244, 63, 94, 0.16)";
+      ctx.globalAlpha = 0.22;
+      for (let y = step * 0.6; y < h; y += step) {
+        for (let x = step * 0.6; x < w; x += step) {
           ctx.beginPath();
-          ctx.arc(x, y, 3, 0, Math.PI * 2);
+          ctx.arc(x, y, Math.max(2, w * 0.008), 0, Math.PI * 2);
           ctx.fill();
         }
       }
+      ctx.globalAlpha = 1;
     } else if (tpl.pattern === "grid") {
-      ctx.strokeStyle = "rgba(101, 163, 13, 0.18)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x < w; x += 22) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
+      ctx.strokeStyle = tpl.accent || "rgba(101, 163, 13, 0.2)";
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = Math.max(1, w * 0.003);
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
       }
-      for (let y = 0; y < h; y += 22) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
       }
+      ctx.globalAlpha = 1;
     } else if (tpl.pattern === "checker") {
-      ctx.fillStyle = "rgba(99, 102, 241, 0.12)";
-      const size = 22;
-      for (let y = 0; y < h; y += size) {
-        for (let x = 0; x < w; x += size) {
-          if (((x + y) / size) % 2 === 0) ctx.fillRect(x, y, size, size);
+      ctx.fillStyle = tpl.accent || "rgba(99, 102, 241, 0.15)";
+      ctx.globalAlpha = 0.16;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          if ((Math.round(x / step) + Math.round(y / step)) % 2 === 0) ctx.fillRect(x, y, step, step);
         }
       }
+      ctx.globalAlpha = 1;
     } else if (tpl.pattern === "film") {
       ctx.fillStyle = "#27272A";
       const holeSize = Math.round(w * 0.025);
@@ -280,7 +470,269 @@ Potrek.Renderer = {
         ctx.fillRect(6, y, holeSize, holeSize * 1.3);
         ctx.fillRect(w - 6 - holeSize, y, holeSize, holeSize * 1.3);
       }
+    } else if (tpl.pattern === "tech-hud") {
+      ctx.strokeStyle = tpl.accent || "#FACC15";
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = Math.max(1, w * 0.004);
+      for (let y = step; y < h; y += step * 1.8) {
+        ctx.beginPath();
+        ctx.moveTo(0, y); ctx.lineTo(w * 0.25, y); ctx.lineTo(w * 0.35, y + step * 0.5);
+        ctx.lineTo(w * 0.65, y + step * 0.5); ctx.lineTo(w * 0.75, y); ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 0.75;
+      const m = Math.round(w * 0.025);
+      ctx.strokeRect(m, m, w - m * 2, h - m * 2);
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "star-shield") {
+      ctx.fillStyle = "#DC2626";
+      ctx.globalAlpha = 0.25;
+      const stripeW = Math.round(w * 0.035);
+      ctx.fillRect(0, 0, stripeW, h);
+      ctx.fillRect(w - stripeW, 0, stripeW, h);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(2, w * 0.006);
+      ctx.strokeRect(stripeW + 3, stripeW + 3, w - (stripeW + 3) * 2, h - (stripeW + 3) * 2);
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "spider-web") {
+      ctx.fillStyle = "#000000";
+      ctx.globalAlpha = 0.12;
+      for (let y = 10; y < h; y += step * 0.75) {
+        for (let x = 10; x < w; x += step * 0.75) {
+          ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, w * 0.006), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.globalAlpha = 0.24;
+      ctx.lineWidth = Math.max(1.5, w * 0.004);
+      for (let r = w * 0.15; r <= w * 0.65; r += w * 0.14) {
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI / 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(w, h, r, Math.PI, Math.PI * 1.5); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "cosmic") {
+      const starColors = ["#FDE047", "#38BDF8", "#F472B6", "#A78BFA", "#FFFFFF"];
+      for (let i = 0; i < 28; i++) {
+        const sx = ((i * 73) % 94 + 3) * (w / 100);
+        const sy = ((i * 137) % 94 + 3) * (h / 100);
+        const sr = (i % 3 === 0 ? 0.022 : 0.012) * w;
+        this.drawFourPointStar(ctx, sx, sy, sr, starColors[i % starColors.length]);
+      }
+    } else if (tpl.pattern === "halftone") {
+      ctx.fillStyle = tpl.accent || "#EF4444";
+      ctx.globalAlpha = 0.22;
+      for (let y = 12; y < h; y += step * 0.85) {
+        for (let x = 12; x < w; x += step * 0.85) {
+          ctx.beginPath(); ctx.arc(x, y, Math.max(2, w * 0.009), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = Math.max(3, w * 0.012);
+      ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, w - ctx.lineWidth, h - ctx.lineWidth);
+    } else if (tpl.pattern === "lace") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.globalAlpha = 0.85;
+      const r = Math.round(w * 0.026);
+      for (let x = r; x < w; x += r * 1.7) {
+        ctx.beginPath(); ctx.arc(x, 4, r, 0, Math.PI * 2); ctx.arc(x, h - 4, r, 0, Math.PI * 2); ctx.fill();
+      }
+      for (let y = r; y < h; y += r * 1.7) {
+        ctx.beginPath(); ctx.arc(4, y, r, 0, Math.PI * 2); ctx.arc(w - 4, y, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "gingham") {
+      ctx.fillStyle = tpl.accent || "#84CC16";
+      ctx.globalAlpha = 0.24;
+      const band = Math.round(w * 0.065);
+      for (let x = 0; x < w; x += band * 2) ctx.fillRect(x, 0, band, h);
+      for (let y = 0; y < h; y += band * 2) ctx.fillRect(0, y, w, band);
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "stripes") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.globalAlpha = 0.55;
+      const sw = Math.round(w * 0.045);
+      for (let x = 0; x < w; x += sw * 2) ctx.fillRect(x, 0, sw, h);
+      ctx.globalAlpha = 1;
+    } else if (tpl.pattern === "floral") {
+      const petalColors = ["#FB7185", "#FBBF24", "#A78BFA", "#F472B6"];
+      for (let i = 0; i < 18; i++) {
+        const fx = i % 2 === 0 ? w * 0.035 : w * 0.965;
+        const fy = ((i + 0.5) / 18) * h;
+        const pr = w * 0.014;
+        ctx.fillStyle = "#65A30D";
+        ctx.beginPath(); ctx.ellipse(fx + pr, fy + pr * 0.6, pr * 1.1, pr * 0.5, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = petalColors[i % petalColors.length];
+        for (let p = 0; p < 5; p++) {
+          const ang = (p * Math.PI * 2) / 5;
+          ctx.beginPath(); ctx.arc(fx + Math.cos(ang) * pr * 0.8, fy + Math.sin(ang) * pr * 0.8, pr * 0.55, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#FEF08A";
+        ctx.beginPath(); ctx.arc(fx, fy, pr * 0.4, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (tpl.pattern === "clouds") {
+      ctx.fillStyle = "rgba(255,255,255,0.75)";
+      const positions = [[0.14, 0.06], [0.86, 0.14], [0.12, 0.48], [0.88, 0.62], [0.18, 0.88], [0.84, 0.91]];
+      positions.forEach(([px, py]) => {
+        const cx = px * w; const cy = py * h; const cr = w * 0.032;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+        ctx.arc(cx - cr * 0.8, cy + cr * 0.2, cr * 0.72, 0, Math.PI * 2);
+        ctx.arc(cx + cr * 0.8, cy + cr * 0.2, cr * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (tpl.pattern === "newspaper") {
+      const m = Math.round(w * 0.03);
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = Math.max(1.5, w * 0.005);
+      ctx.strokeRect(m, m, w - m * 2, h - m * 2);
+      ctx.globalAlpha = 0.14;
+      for (let y = m * 2.5; y < h - m * 2; y += Math.round(w * 0.035)) {
+        ctx.beginPath(); ctx.moveTo(m * 1.6, y); ctx.lineTo(w - m * 1.6, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
     }
+  },
+
+  drawFrameDecorations(ctx, w, h, tpl) {
+    if (!tpl.decor || tpl.decor === "none") return;
+    ctx.save();
+
+    if (tpl.decor === "win95") {
+      // Bar loading Windows 95 di pojok kiri bawah + kursor panah
+      const bx = w * 0.07;
+      const by = h - w * 0.13;
+      const bw = w * 0.34;
+      const bh = w * 0.065;
+      ctx.fillStyle = "#E4E4E7";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = "#EC4899";
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(bx + 4 + i * (bw * 0.13), by + bh * 0.35, bw * 0.1, bh * 0.45);
+      }
+
+      // Kursor panah piksel di pojok kanan atas
+      const cx = w * 0.9;
+      const cy = w * 0.05;
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#18181B";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy + w * 0.05);
+      ctx.lineTo(cx + w * 0.015, cy + w * 0.038);
+      ctx.lineTo(cx + w * 0.035, cy + w * 0.038);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else if (tpl.decor === "smiley-cherry") {
+      this.drawSmiley(ctx, w * 0.14, h - w * 0.1, w * 0.052, "#FACC15");
+      this.drawFourPointStar(ctx, w * 0.88, w * 0.06, w * 0.035, "#F43F5E");
+    } else if (tpl.decor === "cloud-doodle") {
+      // Badge biru "SUPER OKAY" & bintang kecil
+      const bx = w * 0.72;
+      const by = w * 0.03;
+      ctx.fillStyle = "#0284C7";
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w * 0.23, w * 0.055, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = `800 ${Math.max(7, Math.round(w * 0.022))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("SUPER OKAY", bx + w * 0.115, by + w * 0.036);
+    } else if (tpl.decor === "kraft-collage") {
+      // Stiker smiley kuning besar & bintang emas di atas kertas kraft
+      this.drawSmiley(ctx, w * 0.15, h * 0.62, w * 0.075, "#FACC15");
+      this.drawFourPointStar(ctx, w * 0.86, h * 0.61, w * 0.042, "#D97706");
+    } else if (tpl.decor === "daisy-pop") {
+      // Bunga daisy putih-kuning di sudut
+      const drawDaisy = (dx, dy, r) => {
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI * 2) / 6;
+          ctx.beginPath();
+          ctx.arc(dx + Math.cos(a) * r, dy + Math.sin(a) * r, r * 0.58, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#FACC15";
+        ctx.beginPath();
+        ctx.arc(dx, dy, r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      };
+      drawDaisy(w * 0.88, w * 0.06, w * 0.025);
+      drawDaisy(w * 0.12, h - w * 0.09, w * 0.025);
+    } else if (tpl.decor === "stark") {
+      const bLen = w * 0.09;
+      const pad = w * 0.025;
+      ctx.strokeStyle = "#FACC15";
+      ctx.lineWidth = Math.max(2.5, w * 0.008);
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + bLen); ctx.lineTo(pad, pad); ctx.lineTo(pad + bLen, pad);
+      ctx.moveTo(w - pad - bLen, pad); ctx.lineTo(w - pad, pad); ctx.lineTo(w - pad, pad + bLen);
+      ctx.moveTo(pad, h - pad - bLen); ctx.lineTo(pad, h - pad); ctx.lineTo(pad + bLen, h - pad);
+      ctx.moveTo(w - pad - bLen, h - pad); ctx.lineTo(w - pad, h - pad); ctx.lineTo(w - pad, h - pad - bLen);
+      ctx.stroke();
+
+      const ax = w * 0.13; const ay = h - w * 0.1; const ar = w * 0.036;
+      ctx.fillStyle = "#38BDF8";
+      ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(1.5, w * 0.005);
+      ctx.stroke();
+    } else if (tpl.decor === "shield") {
+      const sx = w * 0.13; const sy = h - w * 0.1; const r = w * 0.042;
+      ctx.fillStyle = "#DC2626"; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; ctx.beginPath(); ctx.arc(sx, sy, r * 0.72, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#DC2626"; ctx.beginPath(); ctx.arc(sx, sy, r * 0.48, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1D4ED8"; ctx.beginPath(); ctx.arc(sx, sy, r * 0.28, 0, Math.PI * 2); ctx.fill();
+      this.drawFourPointStar(ctx, sx, sy, r * 0.25, "#FFFFFF");
+    } else if (tpl.decor === "infinity") {
+      const gemColors = ["#F59E0B", "#3B82F6", "#EF4444", "#A855F7", "#10B981", "#F97316"];
+      const y = h - w * 0.185;
+      gemColors.forEach((col, idx) => {
+        const gx = w * 0.32 + idx * (w * 0.072);
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(gx, y, w * 0.013, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1; ctx.stroke();
+      });
+    } else if (tpl.decor === "ribbon") {
+      const drawBow = (bx, by, s) => {
+        ctx.fillStyle = "#FB7185"; ctx.strokeStyle = "#881337"; ctx.lineWidth = Math.max(1.5, w * 0.004);
+        ctx.beginPath();
+        ctx.ellipse(bx - s * 0.65, by, s * 0.6, s * 0.38, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(bx + s * 0.65, by, s * 0.6, s * 0.38, 0.3, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, s * 0.26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      };
+      drawBow(w * 0.88, w * 0.055, w * 0.032);
+      drawBow(w * 0.13, h - w * 0.09, w * 0.032);
+    } else if (tpl.decor === "polaroid") {
+      ctx.fillStyle = "rgba(253, 230, 138, 0.78)";
+      ctx.save(); ctx.translate(w * 0.14, w * 0.035); ctx.rotate(-0.35);
+      ctx.fillRect(-w * 0.08, -w * 0.018, w * 0.16, w * 0.036); ctx.restore();
+      ctx.save(); ctx.translate(w * 0.86, w * 0.035); ctx.rotate(0.35);
+      ctx.fillRect(-w * 0.08, -w * 0.018, w * 0.16, w * 0.036); ctx.restore();
+    } else if (tpl.decor === "stars") {
+      this.drawFourPointStar(ctx, w * 0.1, w * 0.06, w * 0.028, tpl.accent || "#FACC15");
+      this.drawFourPointStar(ctx, w * 0.9, h - w * 0.08, w * 0.032, tpl.accent || "#FACC15");
+    } else if (tpl.decor === "comic") {
+      this.drawFourPointStar(ctx, w * 0.89, w * 0.06, w * 0.038, "#EF4444");
+      this.drawFourPointStar(ctx, w * 0.11, h - w * 0.09, w * 0.035, "#38BDF8");
+    }
+
+    ctx.restore();
   },
 
   async renderStrip(canvas, targetWidth = 340, highlightSelected = true) {
@@ -288,42 +740,56 @@ Potrek.Renderer = {
     const tpl = this.getTemplate();
     const filterCss = this.getFilterCss();
 
-    const pad = Math.round(targetWidth * 0.068);
-    const gap = Math.round(targetWidth * 0.04);
+    const isWin95 = tpl.slotStyle === "win95";
+    const pad = Math.round(targetWidth * 0.072);
+    const gap = Math.round(targetWidth * (isWin95 ? 0.075 : 0.045));
+    const topOffset = isWin95 ? Math.round(targetWidth * 0.035) : 0;
     const footerH = Math.round(targetWidth * 0.22);
 
     const slotW =
       layoutCfg.cols === 1
         ? targetWidth - pad * 2
         : Math.floor((targetWidth - pad * 2 - gap) / 2);
-    const slotH = Math.round(slotW * 0.75);
-    const totalH = pad + layoutCfg.rows * slotH + (layoutCfg.rows - 1) * gap + footerH;
+    const slotH = Math.round(slotW * 0.74);
+    const totalH = pad + topOffset + layoutCfg.rows * slotH + (layoutCfg.rows - 1) * gap + footerH;
 
     canvas.width = targetWidth;
     canvas.height = totalH;
     const ctx = canvas.getContext("2d");
 
+    // 1. Latar Belakang & Pola Bingkai
     this.drawBackground(ctx, targetWidth, totalH, tpl);
 
+    // 2. Gambar Setiap Slot Foto
     this.slotRects = [];
     for (let i = 0; i < layoutCfg.slots; i++) {
       const col = i % layoutCfg.cols;
       const row = Math.floor(i / layoutCfg.cols);
       const x = pad + col * (slotW + gap);
-      const y = pad + row * (slotH + gap);
+      const y = pad + topOffset + row * (slotH + gap);
 
       this.slotRects.push({ index: i, x, y, w: slotW, h: slotH });
 
+      // Bingkai luar khusus slot (seperti jendela Win95 atau Polaroid)
+      this.drawSlotChrome(ctx, x, y, slotW, slotH, i, tpl, targetWidth);
+
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(x, y, slotW, slotH, Math.round(targetWidth * 0.02));
+      if (tpl.slotStyle === "cloud") {
+        this.traceCloudPath(ctx, x, y, slotW, slotH);
+      } else {
+        ctx.beginPath();
+        const rad = tpl.slotStyle === "win95" || tpl.slotStyle === "polaroid-thin"
+          ? 2
+          : Math.round(targetWidth * (tpl.slotStyle === "rounded-white" ? 0.04 : 0.02));
+        ctx.roundRect(x, y, slotW, slotH, rad);
+      }
       ctx.clip();
 
       const slotData = this.state.slots[i];
       if (slotData && slotData.img) {
         this.drawFilteredSlot(ctx, x, y, slotW, slotH, slotData, filterCss);
       } else {
-        ctx.fillStyle = "rgba(0,0,0,0.06)";
+        ctx.fillStyle = "rgba(0,0,0,0.08)";
         ctx.fillRect(x, y, slotW, slotH);
         ctx.fillStyle = tpl.text;
         ctx.font = `700 ${Math.round(targetWidth * 0.035)}px 'Plus Jakarta Sans', sans-serif`;
@@ -332,6 +798,15 @@ Potrek.Renderer = {
       }
       ctx.restore();
 
+      if (tpl.slotStyle === "cloud") {
+        ctx.save();
+        this.traceCloudPath(ctx, x, y, slotW, slotH);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = Math.max(2, targetWidth * 0.008);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       if (highlightSelected && this.state.selectedSlot === i && !this.state.selectedStickerUid) {
         ctx.strokeStyle = "#FF5A36";
         ctx.lineWidth = Math.max(3, targetWidth * 0.01);
@@ -339,6 +814,10 @@ Potrek.Renderer = {
       }
     }
 
+    // 3. Ornamen Sudut & Kolase
+    this.drawFrameDecorations(ctx, targetWidth, totalH, tpl);
+
+    // 4. Lapisan Bingkai PNG Transparan Kustom (Jika Ada)
     if (tpl.overlaySrc) {
       const overlayImg = await this.loadCachedImage(tpl.overlaySrc);
       if (overlayImg) {
@@ -346,7 +825,8 @@ Potrek.Renderer = {
       }
     }
 
-    const footerCenterY = totalH - footerH * 0.45;
+    // 5. Teks Footer Caption & Tanggal
+    const footerCenterY = totalH - footerH * 0.42;
     ctx.fillStyle = tpl.text;
     ctx.textAlign = "center";
     ctx.font = `700 ${Math.round(targetWidth * 0.05)}px 'Space Grotesk', sans-serif`;
@@ -358,12 +838,13 @@ Potrek.Renderer = {
         month: "short",
         year: "numeric"
       });
-      ctx.globalAlpha = 0.65;
+      ctx.globalAlpha = 0.72;
       ctx.font = `600 ${Math.round(targetWidth * 0.03)}px 'Plus Jakarta Sans', sans-serif`;
       ctx.fillText(today, targetWidth / 2, footerCenterY + Math.round(targetWidth * 0.055));
       ctx.globalAlpha = 1;
     }
 
+    // 6. Stiker Bebas
     this.stickerRects = [];
     for (const stk of this.state.placedStickers) {
       const img = await this.loadCachedImage(stk.src);
