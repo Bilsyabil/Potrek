@@ -14,8 +14,17 @@ Potrek.Stickers = (function () {
     `;
   }
 
+  function pillSvg(bg, border, label, textColor = "#18181B") {
+    return `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 80">
+        <rect x="8" y="14" width="124" height="52" rx="26" fill="${bg}" stroke="${border}" stroke-width="5"/>
+        <text x="70" y="48" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="20" font-weight="900" fill="${textColor}">${label}</text>
+      </svg>
+    `;
+  }
+
   const RAW_ITEMS = [
-    // HERO & COMIC (AVENGERS / MARVEL STYLE)
+    // HERO & COMIC (9 STIKER)
     {
       id: "arc-reactor",
       category: "Hero & Comic",
@@ -96,8 +105,40 @@ Potrek.Stickers = (function () {
         </svg>
       `
     },
+    {
+      id: "lightning-bolt",
+      category: "Hero & Comic",
+      name: "Thunder Bolt",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <polygon points="68,12 28,66 56,66 48,108 92,52 64,52" fill="#FACC15" stroke="#18181B" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+      `
+    },
+    {
+      id: "hero-star-badge",
+      category: "Hero & Comic",
+      name: "Hero Star",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <polygon points="60,12 75,42 108,46 84,69 90,102 60,86 30,102 36,69 12,46 45,42" fill="#EF4444" stroke="#18181B" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="60,28 69,47 90,50 75,64 79,85 60,75 41,85 45,64 30,50 51,47" fill="#FDE047"/>
+        </svg>
+      `
+    },
+    {
+      id: "comic-zap",
+      category: "Hero & Comic",
+      name: "ZAP!",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <polygon points="60,10 76,34 104,28 92,54 112,72 84,82 88,110 60,94 32,110 36,82 8,72 28,54 16,28 44,34" fill="#38BDF8" stroke="#18181B" stroke-width="5" stroke-linejoin="round"/>
+          <text x="60" y="69" text-anchor="middle" font-family="Impact, Arial Black, sans-serif" font-size="28" fill="#FEF08A" stroke="#18181B" stroke-width="1.5">ZAP!</text>
+        </svg>
+      `
+    },
 
-    // CARTOON & Y2K
+    // CARTOON & Y2K (10 STIKER)
     {
       id: "retro-smiley",
       category: "Cartoon & Y2K",
@@ -196,8 +237,64 @@ Potrek.Stickers = (function () {
         </svg>
       `
     },
+    {
+      id: "dizzy-smiley",
+      category: "Cartoon & Y2K",
+      name: "Dizzy Mood",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="#BEF264" stroke="#18181B" stroke-width="5"/>
+          <path d="M35 42 L49 56 M49 42 L35 56" stroke="#18181B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M71 42 L85 56 M85 42 L71 56" stroke="#18181B" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M38 74 Q49 65 60 74 Q71 83 82 74" fill="none" stroke="#18181B" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      `
+    },
+    {
+      id: "retro-dice",
+      category: "Cartoon & Y2K",
+      name: "Lucky Dice",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect x="20" y="20" width="80" height="80" rx="18" fill="#FFFFFF" stroke="#18181B" stroke-width="5"/>
+          <circle cx="42" cy="42" r="7" fill="#EF4444"/>
+          <circle cx="78" cy="42" r="7" fill="#18181B"/>
+          <circle cx="60" cy="60" r="8" fill="#EF4444"/>
+          <circle cx="42" cy="78" r="7" fill="#18181B"/>
+          <circle cx="78" cy="78" r="7" fill="#EF4444"/>
+        </svg>
+      `
+    },
+    {
+      id: "smiley-tongue",
+      category: "Cartoon & Y2K",
+      name: "Silly Smile",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" fill="#FDE047" stroke="#18181B" stroke-width="5"/>
+          <circle cx="43" cy="46" r="6" fill="#18181B"/>
+          <circle cx="77" cy="46" r="6" fill="#18181B"/>
+          <path d="M34 66 Q60 82 86 66" fill="none" stroke="#18181B" stroke-width="5" stroke-linecap="round"/>
+          <path d="M52 72 V88 A8 8 0 0 0 68 88 V72 Z" fill="#FB7185" stroke="#18181B" stroke-width="4"/>
+        </svg>
+      `
+    },
+    {
+      id: "y2k-butterfly",
+      category: "Cartoon & Y2K",
+      name: "Y2K Wing",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <path d="M60 54 C36 18 10 26 18 54 C22 68 42 64 60 62 Z" fill="#C084FC" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M60 54 C84 18 110 26 102 54 C98 68 78 64 60 62 Z" fill="#C084FC" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M60 62 C40 66 24 84 36 96 C46 104 56 84 60 68 Z" fill="#F472B6" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M60 62 C80 66 96 84 84 96 C74 104 64 84 60 68 Z" fill="#F472B6" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="56" y="36" width="8" height="54" rx="4" fill="#18181B"/>
+        </svg>
+      `
+    },
 
-    // PLANET & SPACE
+    // PLANET & SPACE (9 STIKER)
     {
       id: "saturn-ring",
       category: "Planet & Space",
@@ -273,8 +370,46 @@ Potrek.Stickers = (function () {
         </svg>
       `
     },
+    {
+      id: "mars-crater",
+      category: "Planet & Space",
+      name: "Red Mars",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="44" fill="#FB7185" stroke="#18181B" stroke-width="5"/>
+          <circle cx="42" cy="44" r="9" fill="#E11D48" opacity="0.55"/>
+          <circle cx="74" cy="68" r="11" fill="#E11D48" opacity="0.55"/>
+          <circle cx="52" cy="78" r="6" fill="#E11D48" opacity="0.55"/>
+        </svg>
+      `
+    },
+    {
+      id: "shooting-star",
+      category: "Planet & Space",
+      name: "Comet Trail",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <line x1="20" y1="96" x2="66" y2="50" stroke="#7DD3FC" stroke-width="6" stroke-linecap="round"/>
+          <line x1="34" y1="102" x2="72" y2="64" stroke="#FDE047" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="82,22 89,39 108,41 93,53 98,72 82,62 66,72 71,53 56,41 75,39" fill="#FDE047" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+        </svg>
+      `
+    },
+    {
+      id: "astronaut-helmet",
+      category: "Planet & Space",
+      name: "Astro Helm",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="46" fill="#F8FAFC" stroke="#18181B" stroke-width="5"/>
+          <rect x="30" y="34" width="60" height="40" rx="16" fill="#1E1B4B" stroke="#18181B" stroke-width="4"/>
+          <path d="M38 44 L52 62" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="88" r="6" fill="#FACC15" stroke="#18181B" stroke-width="2.5"/>
+        </svg>
+      `
+    },
 
-    // COQUETTE & POP
+    // COQUETTE & POP (9 STIKER)
     {
       id: "pink-ribbon",
       category: "Coquette & Pop",
@@ -345,10 +480,122 @@ Potrek.Stickers = (function () {
       category: "Coquette & Pop",
       name: "SO CUTE",
       svg: badgeSvg("#FFE4E6", "#18181B", "CUTE", "#BE123C")
+    },
+    {
+      id: "pearl-heart",
+      category: "Coquette & Pop",
+      name: "Pearl Love",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <path d="M60 100 C24 74 14 48 28 30 C40 16 55 24 60 36 C65 24 80 16 92 30 C106 48 96 74 60 100 Z" fill="#FCE7F3" stroke="#18181B" stroke-width="4.5"/>
+          <circle cx="40" cy="42" r="5" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+          <circle cx="80" cy="42" r="5" fill="#FFFFFF" stroke="#18181B" stroke-width="2"/>
+          <circle cx="60" cy="64" r="6" fill="#F9A8D4" stroke="#18181B" stroke-width="2"/>
+        </svg>
+      `
+    },
+    {
+      id: "iced-coffee",
+      category: "Coquette & Pop",
+      name: "Iced Latte",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <polygon points="36,38 84,38 78,100 42,100" fill="#FEF3C7" stroke="#18181B" stroke-width="4.5" stroke-linejoin="round"/>
+          <polygon points="39,58 81,58 78,96 42,96" fill="#92400E"/>
+          <line x1="68" y1="14" x2="60" y2="58" stroke="#18181B" stroke-width="5" stroke-linecap="round"/>
+          <rect x="30" y="32" width="60" height="10" rx="4" fill="#FFFFFF" stroke="#18181B" stroke-width="4"/>
+        </svg>
+      `
+    },
+    {
+      id: "tulip-bloom",
+      category: "Coquette & Pop",
+      name: "Pink Tulip",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <path d="M60 58 V106" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+          <path d="M60 84 C40 76 34 90 58 94" fill="#4ADE80" stroke="#18181B" stroke-width="3.5"/>
+          <path d="M34 26 C34 52 46 64 60 64 C74 64 86 52 86 26 L72 40 L60 22 L48 40 Z" fill="#FB7185" stroke="#18181B" stroke-width="4.5" stroke-linejoin="round"/>
+        </svg>
+      `
+    },
+
+    // MOOD & VIBE (9 STIKER TREN)
+    {
+      id: "pill-main-char",
+      category: "Mood & Vibe",
+      name: "Main Character",
+      svg: pillSvg("#FDE047", "#18181B", "MAIN", "#18181B")
+    },
+    {
+      id: "pill-bestie",
+      category: "Mood & Vibe",
+      name: "Bestie Energy",
+      svg: pillSvg("#FBCFE8", "#18181B", "BESTIE", "#831843")
+    },
+    {
+      id: "pill-no-thoughts",
+      category: "Mood & Vibe",
+      name: "No Thoughts",
+      svg: pillSvg("#BAE6FD", "#18181B", "CHILL", "#0C4A6E")
+    },
+    {
+      id: "pill-100",
+      category: "Mood & Vibe",
+      name: "100% Vibe",
+      svg: pillSvg("#D9F99D", "#18181B", "100%", "#1A2E05")
+    },
+    {
+      id: "badge-2026",
+      category: "Mood & Vibe",
+      name: "2026 Era",
+      svg: badgeSvg("#FF5A36", "#18181B", "2026", "#FFFFFF")
+    },
+    {
+      id: "badge-mood",
+      category: "Mood & Vibe",
+      name: "Good Mood",
+      svg: badgeSvg("#E9D5FF", "#18181B", "MOOD", "#581C87")
+    },
+    {
+      id: "camera-flash-stk",
+      category: "Mood & Vibe",
+      name: "Flash Snap",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect x="18" y="34" width="84" height="60" rx="14" fill="#27272A" stroke="#18181B" stroke-width="5"/>
+          <rect x="38" y="22" width="24" height="12" rx="4" fill="#FACC15" stroke="#18181B" stroke-width="4"/>
+          <circle cx="64" cy="64" r="20" fill="#38BDF8" stroke="#FFFFFF" stroke-width="4"/>
+          <circle cx="64" cy="64" r="8" fill="#18181B"/>
+        </svg>
+      `
+    },
+    {
+      id: "music-note",
+      category: "Mood & Vibe",
+      name: "Beat Drop",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <path d="M46 84 V28 L92 20 V76" fill="none" stroke="#18181B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="34" cy="84" r="14" fill="#F472B6" stroke="#18181B" stroke-width="4.5"/>
+          <circle cx="80" cy="76" r="14" fill="#38BDF8" stroke="#18181B" stroke-width="4.5"/>
+        </svg>
+      `
+    },
+    {
+      id: "flame-vibe",
+      category: "Mood & Vibe",
+      name: "On Fire",
+      svg: `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <path d="M62 14 C78 36 92 50 92 72 C92 92 78 106 60 106 C40 106 28 90 28 70 C28 54 38 42 46 34 C44 46 50 52 54 52 C48 36 54 22 62 14 Z" fill="#FF5A36" stroke="#18181B" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M60 62 C68 72 74 80 74 88 C74 96 68 102 60 102 C52 102 46 96 46 88 C46 80 54 72 60 62 Z" fill="#FDE047"/>
+        </svg>
+      `
     }
   ];
 
-  const CATEGORIES = ["Semua", "Hero & Comic", "Cartoon & Y2K", "Planet & Space", "Coquette & Pop"];
+  const CATEGORIES = ["Semua", "Hero & Comic", "Cartoon & Y2K", "Planet & Space", "Coquette & Pop", "Mood & Vibe"];
 
   const ITEMS = RAW_ITEMS.map((item) => ({
     id: item.id,
