@@ -46,15 +46,7 @@ Potrek.Exporter = {
       ctx.beginPath();
       ctx.roundRect(pad, pad, boxW, boxH, 14);
       ctx.clip();
-      ctx.filter = filterCss;
-
-      const scale = Math.max(boxW / item.img.width, boxH / item.img.height) * item.zoom;
-      const dw = item.img.width * scale;
-      const dh = item.img.height * scale;
-      const ox = (boxW - dw) / 2 + (item.panX / 100) * (boxW * 0.35);
-      const oy = (boxH - dh) / 2 + (item.panY / 100) * (boxH * 0.35);
-
-      ctx.drawImage(item.img, pad + ox, pad + oy, dw, dh);
+      Potrek.Renderer.drawFilteredSlot(ctx, pad, pad, boxW, boxH, item, filterCss);
       ctx.restore();
 
       ctx.fillStyle = tpl.text;

@@ -12,7 +12,7 @@ Potrek.Renderer = {
     showDate: true,
     selectedSlot: 0,
     slots: [null, null, null, null],
-    placedStickers: [], // Tiap item: { uid, src, x, y, size, rotation }
+    placedStickers: [],
     selectedStickerUid: null
   },
   slotRects: [],
@@ -63,7 +63,6 @@ Potrek.Renderer = {
 
   addSticker(src) {
     const uid = "stk_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-    // Sedikit variasi posisi awal agar stiker baru tidak menumpuk di satu titik
     const offset = (this.state.placedStickers.length % 5) * 0.04;
     const newSticker = {
       uid,
@@ -117,6 +116,125 @@ Potrek.Renderer = {
   getFilterCss() {
     const f = Potrek.Templates.FILTERS.find((item) => item.id === this.state.filterId);
     return f ? f.css : "none";
+  },
+
+  parseFilterSteps(filterCss) {
+    if (!filterCss || filterCss === "none") return [];
+    const steps = [];
+    const regex = /([a-z-]+)\(([^)]+)\)/g;
+    let match;
+    while ((match = regex.exec(filterCss)) !== null) {
+      const fn = match[1];
+      const raw = match[2].trim();
+      const num = parseFloat(raw);
+      if (isNaN(num)) continue;
+      const val = raw.endsWith("%") ? num / 100 : num;
+      steps.push({ fn, val });
+    }
+    return steps;
+  },
+
+  applyPixelFilter(ctx, width, height, filterCss) {
+    const steps = this.parseFilterSteps(filterCss);
+    if (steps.length === 0) return;
+
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+
+    for (let s = 0; s < steps.length; s++) {
+      const { fn, val } = steps[s];
+
+      if (fn === "brightness") {
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = data[i] * val;
+          data[i + 1] = data[i + 1] * val;
+          data[i + 2] = data[i + 2] * val;
+        }
+      } else if (fn === "contrast") {
+        for (let i = 0; i < data.length; i += 4) {
+          data[i] = (data[i] - 128) * val + 128;
+          data[i + 1] = (data[i + 1] - 128) * val + 128;
+          data[i + 2] = (data[i + 2] - 128) * val + 128;
+        }
+      } else if (fn === "grayscale") {
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+          data[i] = data[i] + (lum - data[i]) * val;
+          data[i + 1] = data[i + 1] + (lum - data[i + 1]) * val;
+          data[i + 2] = data[i + 2] + (lum - data[i + 2]) * val;
+        }
+      } else if (fn === "sepia") {
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const sr = r * 0.393 + g * 0.769 + b * 0.189;
+          const sg = r * 0.349 + g * 0.686 + b * 0.168;
+          const sb = r * 0.272 + g * 0.534 + b * 0.131;
+          data[i] = r * (1 - val) + sr * val;
+          data[i + 1] = g * (1 - val) + sg * val;
+          data[i + 2] = b * (1 - val) + sb * val;
+        }
+      } else if (fn === "saturate") {
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          data[i] = lum + (r - lum) * val;
+          data[i + 1] = lum + (g - lum) * val;
+          data[i + 2] = lum + (b - lum) * val;
+        }
+      } else if (fn === "hue-rotate") {
+        const rad = (val * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+        const a00 = 0.213 + cos * 0.787 - sin * 0.213;
+        const a01 = 0.715 - cos * 0.715 - sin * 0.715;
+        const a02 = 0.072 - cos * 0.072 + sin * 0.928;
+        const a10 = 0.213 - cos * 0.213 + sin * 0.143;
+        const a11 = 0.715 + cos * 0.285 + sin * 0.140;
+        const a12 = 0.072 - cos * 0.072 - sin * 0.283;
+        const a20 = 0.213 - cos * 0.213 - sin * 0.787;
+        const a21 = 0.715 - cos * 0.715 + sin * 0.715;
+        const a22 = 0.072 + cos * 0.928 + sin * 0.072;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          data[i] = r * a00 + g * a01 + b * a02;
+          data[i + 1] = r * a10 + g * a11 + b * a12;
+          data[i + 2] = r * a20 + g * a21 + b * a22;
+        }
+      }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+  },
+
+  drawFilteredSlot(targetCtx, x, y, slotW, slotH, slotData, filterCss) {
+    const img = slotData.img;
+    const baseScale = Math.max(slotW / img.width, slotH / img.height);
+    const scale = baseScale * slotData.zoom;
+    const drawW = img.width * scale;
+    const drawH = img.height * scale;
+    const offsetX = (slotW - drawW) / 2 + (slotData.panX / 100) * (slotW * 0.35);
+    const offsetY = (slotH - drawH) / 2 + (slotData.panY / 100) * (slotH * 0.35);
+
+    if (!filterCss || filterCss === "none") {
+      targetCtx.drawImage(img, x + offsetX, y + offsetY, drawW, drawH);
+      return;
+    }
+
+    const tmp = document.createElement("canvas");
+    tmp.width = Math.max(1, Math.round(slotW));
+    tmp.height = Math.max(1, Math.round(slotH));
+    const tmpCtx = tmp.getContext("2d");
+
+    tmpCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
+    this.applyPixelFilter(tmpCtx, tmp.width, tmp.height, filterCss);
+    targetCtx.drawImage(tmp, x, y, slotW, slotH);
   },
 
   drawBackground(ctx, w, h, tpl) {
@@ -185,10 +303,8 @@ Potrek.Renderer = {
     canvas.height = totalH;
     const ctx = canvas.getContext("2d");
 
-    // 1. Latar & Pola Kertas
     this.drawBackground(ctx, targetWidth, totalH, tpl);
 
-    // 2. Gambar Setiap Slot Foto
     this.slotRects = [];
     for (let i = 0; i < layoutCfg.slots; i++) {
       const col = i % layoutCfg.cols;
@@ -205,16 +321,7 @@ Potrek.Renderer = {
 
       const slotData = this.state.slots[i];
       if (slotData && slotData.img) {
-        ctx.filter = filterCss;
-        const img = slotData.img;
-        const baseScale = Math.max(slotW / img.width, slotH / img.height);
-        const scale = baseScale * slotData.zoom;
-        const drawW = img.width * scale;
-        const drawH = img.height * scale;
-        const offsetX = (slotW - drawW) / 2 + (slotData.panX / 100) * (slotW * 0.35);
-        const offsetY = (slotH - drawH) / 2 + (slotData.panY / 100) * (slotH * 0.35);
-
-        ctx.drawImage(img, x + offsetX, y + offsetY, drawW, drawH);
+        this.drawFilteredSlot(ctx, x, y, slotW, slotH, slotData, filterCss);
       } else {
         ctx.fillStyle = "rgba(0,0,0,0.06)";
         ctx.fillRect(x, y, slotW, slotH);
@@ -232,7 +339,6 @@ Potrek.Renderer = {
       }
     }
 
-    // 3. Lapisan Bingkai PNG Transparan (Jika Ada)
     if (tpl.overlaySrc) {
       const overlayImg = await this.loadCachedImage(tpl.overlaySrc);
       if (overlayImg) {
@@ -240,7 +346,6 @@ Potrek.Renderer = {
       }
     }
 
-    // 4. Gambar Teks Footer Caption & Tanggal
     const footerCenterY = totalH - footerH * 0.45;
     ctx.fillStyle = tpl.text;
     ctx.textAlign = "center";
@@ -259,7 +364,6 @@ Potrek.Renderer = {
       ctx.globalAlpha = 1;
     }
 
-    // 5. Gambar Semua Stiker Bebas (Di Lapisan Paling Atas)
     this.stickerRects = [];
     for (const stk of this.state.placedStickers) {
       const img = await this.loadCachedImage(stk.src);
@@ -284,7 +388,6 @@ Potrek.Renderer = {
       ctx.rotate((stk.rotation * Math.PI) / 180);
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
-      // Kotak seleksi stiker aktif saat mode edit
       if (highlightSelected && this.state.selectedStickerUid === stk.uid) {
         ctx.strokeStyle = "#FF5A36";
         ctx.lineWidth = 2;
@@ -305,7 +408,6 @@ Potrek.Renderer = {
 
   hitTestSticker(canvas, clientX, clientY) {
     const pt = this.canvasPoint(canvas, clientX, clientY);
-    // Cek dari stiker teratas (paling akhir digambar)
     for (let i = this.stickerRects.length - 1; i >= 0; i--) {
       const s = this.stickerRects[i];
       const pad = 8;
