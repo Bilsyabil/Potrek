@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let flashEnabled = true;
   let poseIndex = 0;
   let isCapturing = false;
+  let isExporting = false;
   let isDraggingSticker = false;
   let activeFilterCategory = "Semua";
   let dragOffset = { x: 0, y: 0 };
@@ -30,9 +31,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stepNum === 2) {
       syncSlotControls();
       syncStickerControls();
-      await Renderer.renderStrip(stripCanvas, 340, true);
+      await Renderer.renderStrip(stripCanvas, 540, true);
     } else if (stepNum === 3) {
-      await Renderer.renderStrip(finalCanvas, 420, false);
+      await Renderer.renderStrip(finalCanvas, 1080, false);
     }
   }
 
@@ -71,41 +72,42 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function initCamera() {
     const ok = await Camera.start(videoEl);
-    document.getElementById("camera-placeholder").classList.toggle("hidden", ok);
+    const placeholder = document.getElementById("camera-placeholder");
+    if (placeholder) placeholder.classList.toggle("hidden", ok);
   }
 
   async function triggerFlash() {
-  if (!flashEnabled) return;
+    if (!flashEnabled) return;
 
-  const torchTurnedOn = await Camera.setTorch(true);
+    const torchTurnedOn = await Camera.setTorch(true);
 
-  const boxFlash = document.getElementById("flash-overlay");
-  if (boxFlash) {
-    boxFlash.classList.remove("flash-active");
-    void boxFlash.offsetWidth;
-    boxFlash.classList.add("flash-active");
-  }
+    const boxFlash = document.getElementById("flash-overlay");
+    if (boxFlash) {
+      boxFlash.classList.remove("flash-active");
+      void boxFlash.offsetWidth;
+      boxFlash.classList.add("flash-active");
+    }
 
-  const screenFlash = document.getElementById("screen-flash-overlay");
-  if (screenFlash) {
-    screenFlash.style.transition = "none";
-    screenFlash.style.opacity = "1";
-  }
+    const screenFlash = document.getElementById("screen-flash-overlay");
+    if (screenFlash) {
+      screenFlash.style.transition = "none";
+      screenFlash.style.opacity = "1";
+    }
 
-  await new Promise((resolve) => setTimeout(resolve, torchTurnedOn ? 220 : 120));
+    await new Promise((resolve) => setTimeout(resolve, torchTurnedOn ? 220 : 120));
 
-  if (screenFlash) {
-    requestAnimationFrame(() => {
-      screenFlash.style.transition = "opacity 350ms ease-out";
-      screenFlash.style.opacity = "0";
-    });
-  }
+    if (screenFlash) {
+      requestAnimationFrame(() => {
+        screenFlash.style.transition = "opacity 350ms ease-out";
+        screenFlash.style.opacity = "0";
+      });
+    }
 
-  if (torchTurnedOn) {
-    setTimeout(() => {
-      Camera.setTorch(false);
-    }, 150);
-  }
+    if (torchTurnedOn) {
+      setTimeout(() => {
+        Camera.setTorch(false);
+      }, 150);
+    }
   }
 
   function runCountdown(seconds) {
@@ -130,32 +132,49 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  function setCaptureButtonsDisabled(disabled) {
+    const snapOne = document.getElementById("btn-snap-one");
+    const snapAuto = document.getElementById("btn-snap-auto");
+    if (snapOne) snapOne.disabled = disabled;
+    if (snapAuto) snapAuto.disabled = disabled;
+  }
+
   async function snapSingle() {
     if (isCapturing) return;
     const emptyIdx = Renderer.state.slots.findIndex((s) => s === null);
     if (emptyIdx === -1) return;
 
     isCapturing = true;
-    await runCountdown(timerSeconds);
-    await triggerFlash();
-    const dataUrl = Camera.captureFrame(videoEl);
-    await Renderer.setSlotImage(emptyIdx, dataUrl);
-    renderSlotThumbnails();
-    isCapturing = false;
+    setCaptureButtonsDisabled(true);
+    try {
+      await runCountdown(timerSeconds);
+      await triggerFlash();
+      const dataUrl = Camera.captureFrame(videoEl);
+      await Renderer.setSlotImage(emptyIdx, dataUrl);
+      renderSlotThumbnails();
+    } finally {
+      isCapturing = false;
+      setCaptureButtonsDisabled(false);
+    }
   }
 
   async function snapAutoAll() {
     if (isCapturing) return;
     isCapturing = true;
-    for (let i = 0; i < Renderer.state.slots.length; i++) {
-      if (Renderer.state.slots[i] !== null) continue;
-      await runCountdown(timerSeconds);
-      await triggerFlash();
-      const dataUrl = Camera.captureFrame(videoEl);
-      await Renderer.setSlotImage(i, dataUrl);
-      renderSlotThumbnails();
+    setCaptureButtonsDisabled(true);
+    try {
+      for (let i = 0; i < Renderer.state.slots.length; i++) {
+        if (Renderer.state.slots[i] !== null) continue;
+        await runCountdown(timerSeconds);
+        await triggerFlash();
+        const dataUrl = Camera.captureFrame(videoEl);
+        await Renderer.setSlotImage(i, dataUrl);
+        renderSlotThumbnails();
+      }
+    } finally {
+      isCapturing = false;
+      setCaptureButtonsDisabled(false);
     }
-    isCapturing = false;
   }
 
   function renderStickerGrid() {
@@ -180,7 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", async () => {
         Renderer.addSticker(btn.dataset.stickerSrc);
         syncStickerControls();
-        await Renderer.renderStrip(stripCanvas, 340, true);
+        await Renderer.renderStrip(stripCanvas, 540, true);
       });
     });
   }
@@ -238,7 +257,7 @@ document.addEventListener("DOMContentLoaded", () => {
         Renderer.state.templateId = btn.dataset.tplId;
         Renderer.state.customBg = null;
         renderTemplateGrid();
-        await Renderer.renderStrip(stripCanvas, 340, true);
+        await Renderer.renderStrip(stripCanvas, 540, true);
       });
     });
   }
@@ -264,7 +283,7 @@ document.addEventListener("DOMContentLoaded", () => {
       btn.addEventListener("click", async () => {
         Renderer.state.filterId = btn.dataset.filterId;
         renderFilterGrid();
-        await Renderer.renderStrip(stripCanvas, 340, true);
+        await Renderer.renderStrip(stripCanvas, 540, true);
       });
     });
   }
@@ -359,7 +378,7 @@ document.addEventListener("DOMContentLoaded", () => {
       isDraggingSticker = true;
       stripCanvas.setPointerCapture(e.pointerId);
       syncStickerControls();
-      await Renderer.renderStrip(stripCanvas, 340, true);
+      await Renderer.renderStrip(stripCanvas, 540, true);
       return;
     }
 
@@ -371,7 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
       Renderer.state.selectedSlot = hitSlot;
       syncSlotControls();
     }
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   stripCanvas.addEventListener("pointermove", async (e) => {
@@ -385,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     active.x = Math.max(0.04, Math.min(0.96, nx));
     active.y = Math.max(0.03, Math.min(0.97, ny));
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   stripCanvas.addEventListener("pointerup", (e) => {
@@ -400,7 +419,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!active) return;
     active.size = parseFloat(e.target.value);
     document.getElementById("sticker-size-val").textContent = Math.round(active.size * 100);
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("range-sticker-rot").addEventListener("input", async (e) => {
@@ -408,26 +427,26 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!active) return;
     active.rotation = parseInt(e.target.value, 10);
     document.getElementById("sticker-rot-val").textContent = active.rotation;
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("btn-duplicate-sticker").addEventListener("click", async () => {
     Renderer.duplicateSelectedSticker();
     syncStickerControls();
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("btn-delete-sticker").addEventListener("click", async () => {
     Renderer.deleteSelectedSticker();
     syncStickerControls();
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("btn-clear-stickers").addEventListener("click", async () => {
     Renderer.state.placedStickers = [];
     Renderer.state.selectedStickerUid = null;
     syncStickerControls();
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("custom-sticker-upload").addEventListener("change", async (e) => {
@@ -435,7 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const [url] = await Camera.readUploadedFiles(e.target.files, 1);
     Renderer.addSticker(url);
     syncStickerControls();
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
     e.target.value = "";
   });
 
@@ -557,21 +576,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!slot) return;
     slot.zoom = parseFloat(e.target.value);
     document.getElementById("zoom-val").textContent = slot.zoom.toFixed(1);
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("range-pan-x").addEventListener("input", async (e) => {
     const slot = Renderer.state.slots[Renderer.state.selectedSlot];
     if (!slot) return;
     slot.panX = parseInt(e.target.value, 10);
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("range-pan-y").addEventListener("input", async (e) => {
     const slot = Renderer.state.slots[Renderer.state.selectedSlot];
     if (!slot) return;
     slot.panY = parseInt(e.target.value, 10);
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("replace-slot-input").addEventListener("change", async (e) => {
@@ -579,7 +598,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const [url] = await Camera.readUploadedFiles(e.target.files, 1);
     await Renderer.setSlotImage(Renderer.state.selectedSlot, url);
     syncSlotControls();
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
+    e.target.value = "";
   });
 
   document.getElementById("btn-retake-slot").addEventListener("click", () => {
@@ -591,27 +611,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("custom-color-picker").addEventListener("input", async (e) => {
     Renderer.state.customBg = e.target.value;
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("caption-input").addEventListener("input", async (e) => {
     Renderer.state.caption = e.target.value;
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
   document.getElementById("toggle-date").addEventListener("change", async (e) => {
     Renderer.state.showDate = e.target.checked;
-    await Renderer.renderStrip(stripCanvas, 340, true);
+    await Renderer.renderStrip(stripCanvas, 540, true);
   });
 
-  document.getElementById("btn-download-png").addEventListener("click", () => Exporter.downloadPNG());
+  document.getElementById("btn-download-png").addEventListener("click", async () => {
+    if (isExporting) return;
+    isExporting = true;
+    try {
+      await Exporter.downloadPNG();
+    } finally {
+      isExporting = false;
+    }
+  });
 
-  document.getElementById("btn-export-gif").addEventListener("click", () => {
+  document.getElementById("btn-export-gif").addEventListener("click", async () => {
+    if (isExporting) return;
+    isExporting = true;
     const statusEl = document.getElementById("export-status");
-    statusEl.classList.remove("hidden");
-    Exporter.downloadAnimatedGIF((msg) => {
-      statusEl.textContent = msg;
-    });
+    if (statusEl) statusEl.classList.remove("hidden");
+    try {
+      await Exporter.downloadAnimatedGIF((msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      });
+    } finally {
+      isExporting = false;
+    }
   });
 
   buildCustomizationUI();

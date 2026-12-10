@@ -3,11 +3,17 @@ window.Potrek = window.Potrek || {};
 Potrek.Exporter = {
   async downloadPNG() {
     const offscreen = document.createElement("canvas");
-    await Potrek.Renderer.renderStrip(offscreen, 1080, false);
+    const ctx = offscreen.getContext("2d");
+    if (ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+    }
+
+    await Potrek.Renderer.renderStrip(offscreen, 1600, false);
 
     const link = document.createElement("a");
     link.download = `potrek-strip-${Date.now()}.png`;
-    link.href = offscreen.toDataURL("image/png");
+    link.href = offscreen.toDataURL("image/png", 1.0);
     link.click();
   },
 
@@ -20,12 +26,12 @@ Potrek.Exporter = {
       return;
     }
 
-    if (onStatus) onStatus("Sedang merender frame animasi GIF...");
+    if (onStatus) onStatus("Sedang merender frame animasi GIF resolusi tinggi...");
 
     const tpl = Potrek.Renderer.getTemplate();
     const filterCss = Potrek.Renderer.getFilterCss();
-    const frameW = 480;
-    const frameH = 420;
+    const frameW = 720;
+    const frameH = 630;
 
     const sequence = [...validSlots, ...validSlots.slice().reverse()];
     const frameImages = [];
@@ -35,24 +41,26 @@ Potrek.Exporter = {
       c.width = frameW;
       c.height = frameH;
       const ctx = c.getContext("2d");
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
 
       Potrek.Renderer.drawBackground(ctx, frameW, frameH, tpl);
 
-      const pad = 28;
+      const pad = 42;
       const boxW = frameW - pad * 2;
-      const boxH = frameH - 96;
+      const boxH = frameH - 144;
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(pad, pad, boxW, boxH, 14);
+      ctx.roundRect(pad, pad, boxW, boxH, 20);
       ctx.clip();
       Potrek.Renderer.drawFilteredSlot(ctx, pad, pad, boxW, boxH, item, filterCss);
       ctx.restore();
 
       ctx.fillStyle = tpl.text;
-      ctx.font = "700 22px 'Space Grotesk', sans-serif";
+      ctx.font = "700 32px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(Potrek.Renderer.state.caption || "POTREK STUDIO", frameW / 2, frameH - 26);
+      ctx.fillText(Potrek.Renderer.state.caption || "POTREK STUDIO", frameW / 2, frameH - 38);
 
       frameImages.push(c.toDataURL("image/png"));
     }
@@ -63,6 +71,7 @@ Potrek.Exporter = {
         gifWidth: frameW,
         gifHeight: frameH,
         interval: 0.4,
+        sampleInterval: 1,
         numFrames: frameImages.length
       },
       (obj) => {

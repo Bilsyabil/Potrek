@@ -222,6 +222,9 @@ Potrek.Renderer = {
     const offsetX = (slotW - drawW) / 2 + (slotData.panX / 100) * (slotW * 0.35);
     const offsetY = (slotH - drawH) / 2 + (slotData.panY / 100) * (slotH * 0.35);
 
+    targetCtx.imageSmoothingEnabled = true;
+    targetCtx.imageSmoothingQuality = "high";
+
     if (!filterCss || filterCss === "none") {
       targetCtx.drawImage(img, x + offsetX, y + offsetY, drawW, drawH);
       return;
@@ -231,6 +234,8 @@ Potrek.Renderer = {
     tmp.width = Math.max(1, Math.round(slotW));
     tmp.height = Math.max(1, Math.round(slotH));
     const tmpCtx = tmp.getContext("2d");
+    tmpCtx.imageSmoothingEnabled = true;
+    tmpCtx.imageSmoothingQuality = "high";
 
     tmpCtx.drawImage(img, offsetX, offsetY, drawW, drawH);
     this.applyPixelFilter(tmpCtx, tmp.width, tmp.height, filterCss);
@@ -299,27 +304,23 @@ Potrek.Renderer = {
       const pad = Math.max(3, Math.round(targetWidth * 0.01));
       const titles = ["POTREK.EXE", "GEOCITIES", "MERRY_MOTION", "SNAP_98.JPG"];
 
-      // Bingkai luar jendela abu-abu klasik
       ctx.strokeStyle = "#18181B";
       ctx.lineWidth = Math.max(1.5, targetWidth * 0.005);
       ctx.fillStyle = "#E4E4E7";
       ctx.fillRect(x - pad, y - barH - pad, slotW + pad * 2, slotH + barH + pad * 2);
       ctx.strokeRect(x - pad, y - barH - pad, slotW + pad * 2, slotH + barH + pad * 2);
 
-      // Title bar gradien biru-ungu
       const grad = ctx.createLinearGradient(x, y - barH, x + slotW, y - barH);
       grad.addColorStop(0, "#1D4ED8");
       grad.addColorStop(1, "#7C3AED");
       ctx.fillStyle = grad;
       ctx.fillRect(x, y - barH, slotW, barH - 2);
 
-      // Teks judul jendela
       ctx.fillStyle = "#FFFFFF";
       ctx.font = `700 ${Math.max(8, Math.round(barH * 0.56))}px monospace`;
       ctx.textAlign = "left";
       ctx.fillText(titles[index % titles.length], x + 5, y - barH * 0.3);
 
-      // Tombol minimize, maximize, close
       const btnS = barH - 5;
       ["_", "□", "×"].forEach((sym, bi) => {
         const bx = x + slotW - (3 - bi) * (btnS + 2);
@@ -364,7 +365,6 @@ Potrek.Renderer = {
     const step = Math.max(16, Math.round(w * 0.065));
 
     if (tpl.pattern === "composition") {
-      // Motif buku komposisi marmer hitam-putih
       ctx.fillStyle = "#FFFFFF";
       for (let i = 0; i < 420; i++) {
         const cx = ((i * 97 + (i % 7) * 31) % 100) * (w / 100);
@@ -382,7 +382,6 @@ Potrek.Renderer = {
         ctx.fill();
       }
     } else if (tpl.pattern === "rainbow-wave") {
-      // Gelombang pelangi vertikal di sisi kiri
       const colors = ["#F43F5E", "#FB923C", "#FACC15", "#4ADE80", "#38BDF8"];
       colors.forEach((col, ci) => {
         ctx.fillStyle = col;
@@ -397,7 +396,6 @@ Potrek.Renderer = {
         ctx.fill();
       });
     } else if (tpl.pattern === "torn-kraft") {
-      // Sobekan kertas cokelat kraft di bagian bawah strip
       const tearY = h * 0.62;
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
@@ -421,7 +419,6 @@ Potrek.Renderer = {
       ctx.closePath();
       ctx.fill();
     } else if (tpl.pattern === "dual-checker") {
-      // Bingkai kotak catur tosca & pink di tepi strip
       const sq = Math.max(10, Math.round(w * 0.036));
       for (let y = 0; y < h; y += sq) {
         for (let x = 0; x < w; x += sq) {
@@ -600,7 +597,6 @@ Potrek.Renderer = {
     ctx.save();
 
     if (tpl.decor === "win95") {
-      // Bar loading Windows 95 di pojok kiri bawah + kursor panah
       const bx = w * 0.07;
       const by = h - w * 0.13;
       const bw = w * 0.34;
@@ -616,7 +612,6 @@ Potrek.Renderer = {
         ctx.fillRect(bx + 4 + i * (bw * 0.13), by + bh * 0.35, bw * 0.1, bh * 0.45);
       }
 
-      // Kursor panah piksel di pojok kanan atas
       const cx = w * 0.9;
       const cy = w * 0.05;
       ctx.fillStyle = "#FFFFFF";
@@ -634,7 +629,6 @@ Potrek.Renderer = {
       this.drawSmiley(ctx, w * 0.14, h - w * 0.1, w * 0.052, "#FACC15");
       this.drawFourPointStar(ctx, w * 0.88, w * 0.06, w * 0.035, "#F43F5E");
     } else if (tpl.decor === "cloud-doodle") {
-      // Badge biru "SUPER OKAY" & bintang kecil
       const bx = w * 0.72;
       const by = w * 0.03;
       ctx.fillStyle = "#0284C7";
@@ -649,11 +643,9 @@ Potrek.Renderer = {
       ctx.textAlign = "center";
       ctx.fillText("SUPER OKAY", bx + w * 0.115, by + w * 0.036);
     } else if (tpl.decor === "kraft-collage") {
-      // Stiker smiley kuning besar & bintang emas di atas kertas kraft
       this.drawSmiley(ctx, w * 0.15, h * 0.62, w * 0.075, "#FACC15");
       this.drawFourPointStar(ctx, w * 0.86, h * 0.61, w * 0.042, "#D97706");
     } else if (tpl.decor === "daisy-pop") {
-      // Bunga daisy putih-kuning di sudut
       const drawDaisy = (dx, dy, r) => {
         ctx.fillStyle = "#FFFFFF";
         ctx.strokeStyle = "#18181B";
@@ -756,11 +748,11 @@ Potrek.Renderer = {
     canvas.width = targetWidth;
     canvas.height = totalH;
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
-    // 1. Latar Belakang & Pola Bingkai
     this.drawBackground(ctx, targetWidth, totalH, tpl);
 
-    // 2. Gambar Setiap Slot Foto
     this.slotRects = [];
     for (let i = 0; i < layoutCfg.slots; i++) {
       const col = i % layoutCfg.cols;
@@ -770,7 +762,6 @@ Potrek.Renderer = {
 
       this.slotRects.push({ index: i, x, y, w: slotW, h: slotH });
 
-      // Bingkai luar khusus slot (seperti jendela Win95 atau Polaroid)
       this.drawSlotChrome(ctx, x, y, slotW, slotH, i, tpl, targetWidth);
 
       ctx.save();
@@ -814,10 +805,8 @@ Potrek.Renderer = {
       }
     }
 
-    // 3. Ornamen Sudut & Kolase
     this.drawFrameDecorations(ctx, targetWidth, totalH, tpl);
 
-    // 4. Lapisan Bingkai PNG Transparan Kustom (Jika Ada)
     if (tpl.overlaySrc) {
       const overlayImg = await this.loadCachedImage(tpl.overlaySrc);
       if (overlayImg) {
@@ -825,7 +814,6 @@ Potrek.Renderer = {
       }
     }
 
-    // 5. Teks Footer Caption & Tanggal
     const footerCenterY = totalH - footerH * 0.42;
     ctx.fillStyle = tpl.text;
     ctx.textAlign = "center";
@@ -844,7 +832,6 @@ Potrek.Renderer = {
       ctx.globalAlpha = 1;
     }
 
-    // 6. Stiker Bebas
     this.stickerRects = [];
     for (const stk of this.state.placedStickers) {
       const img = await this.loadCachedImage(stk.src);
@@ -870,9 +857,10 @@ Potrek.Renderer = {
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
       if (highlightSelected && this.state.selectedStickerUid === stk.uid) {
+        const dashUnit = Math.max(4, Math.round(targetWidth * 0.012));
         ctx.strokeStyle = "#FF5A36";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = Math.max(2, targetWidth * 0.005);
+        ctx.setLineDash([dashUnit, Math.round(dashUnit * 0.8)]);
         ctx.strokeRect(-drawW / 2 - 4, -drawH / 2 - 4, drawW + 8, drawH + 8);
       }
       ctx.restore();
