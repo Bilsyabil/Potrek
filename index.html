@@ -36,7 +36,7 @@
           <div class="flex items-center gap-1.5">
             <span class="font-display font-bold text-xl tracking-tight leading-none">POTREK</span>
             <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-[#D9F99D] border border-zinc-900 rounded">BOOTH</span>
-          </div>    
+          </div>
           <span class="text-[11px] font-semibold text-zinc-500">Potret & Cekrek Instan</span>
         </div>
       </button>
@@ -64,20 +64,20 @@
   <main id="landing-view" class="flex-1">
     <section class="max-w-6xl mx-auto px-4 pt-10 pb-14 md:pt-14 md:pb-20 grid lg:grid-cols-12 gap-12 items-center">
       <div class="lg:col-span-7 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-zinc-900 neo-shadow-sm text-xs font-extrabold uppercase tracking-wider">
+        <div class="anim-up delay-1 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-zinc-900 neo-shadow-sm text-xs font-extrabold uppercase tracking-wider">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>Bilik Foto Digital · Siap Pakai</span>
         </div>
 
-        <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.06] text-zinc-900">
-          Gaya Bebas di Depan Kamera, Jadi <span class="relative inline-block px-2 bg-[#D9F99D] border-2 border-zinc-900 rounded-xl -rotate-1">Photo Strip</span> Instan.
+        <h1 class="anim-up delay-2 font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.06] text-zinc-900">
+          Gaya Bebas di Depan Kamera, Jadi <span class="relative inline-block px-2 bg-[#D9F99D] border-2 border-zinc-900 rounded-xl -rotate-1 hover:rotate-1 transition-transform">Photo Strip</span> Instan.
         </h1>
 
-        <p class="text-zinc-600 text-base sm:text-lg max-w-xl leading-relaxed">
-          Tidak perlu antre di mall. Gunakan webcam atau kamera HP, tempel stiker estetik sesuka hati, pilih puluhan bingkai, lalu unduh hasilnya dalam format <strong>HD PNG</strong> maupun animasi <strong>.GIF</strong>.
+        <p class="anim-up delay-3 text-zinc-600 text-base sm:text-lg max-w-xl leading-relaxed">
+          Tidak perlu antre di mall. Gunakan webcam atau kamera HP, tempel stiker estetik sesuka hati, pilih 20 filter analog, lalu unduh hasilnya dalam format <strong>HD PNG</strong> maupun animasi <strong>.GIF</strong>.
         </p>
 
-        <div class="bg-white border-2 border-zinc-900 rounded-2xl p-4 neo-shadow-sm space-y-3 max-w-xl">
+        <div class="anim-up delay-4 bg-white border-2 border-zinc-900 rounded-2xl p-4 neo-shadow-sm space-y-3 max-w-xl">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Langkah 1 — Pilih Format Cetakan:</p>
             <span class="text-[11px] font-bold text-[#FF5A36]">Gratis · 100% Lokal</span>
@@ -101,12 +101,12 @@
           </div>
         </div>
 
-        <div class="pt-1 flex flex-wrap items-center gap-4">
-          <button id="btn-enter-camera" class="px-7 py-4 rounded-2xl bg-[#FF5A36] text-white font-extrabold text-base border-2 border-zinc-900 neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition flex items-center gap-2">
+        <div class="anim-up delay-5 pt-1 flex flex-wrap items-center gap-4">
+          <button id="btn-enter-camera" class="btn-shimmer px-7 py-4 rounded-2xl bg-[#FF5A36] text-white font-extrabold text-base border-2 border-zinc-900 neo-shadow hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition flex items-center gap-2">
             <span>📷 Masuk Bilik Kamera</span>
             <span>→</span>
           </button>
-          <button id="btn-enter-upload" class="px-6 py-4 rounded-2xl bg-white text-zinc-900 font-extrabold text-base border-2 border-zinc-900 neo-shadow-sm hover:bg-zinc-100 transition">
+          <button id="btn-enter-upload" class="px-6 py-4 rounded-2xl bg-white text-zinc-900 font-extrabold text-base border-2 border-zinc-900 neo-shadow-sm hover:bg-zinc-100 hover:-translate-y-0.5 transition">
             🖼️ Upload dari Galeri
           </button>
         </div>
@@ -114,13 +114,13 @@
 
       <!-- KARTU PRATINJAU STRIP 3D INTERAKTIF -->
       <div class="lg:col-span-5 flex flex-col items-center">
-        <div class="relative">
-          <span class="floating-badge -top-5 -left-6 bg-[#D9F99D] rotate-[-10deg]">✨ Free-Drag Stiker</span>
-          <span class="floating-badge -bottom-4 -right-5 bg-[#FDE047] rotate-[8deg]">🎞️ Auto GIF</span>
+        <div id="hero-tilt-zone" class="relative py-2">
+          <span class="floating-badge float-badge-a -top-4 -left-6 bg-[#D9F99D]">✨ Free-Drag Stiker</span>
+          <span class="floating-badge float-badge-b -bottom-3 -right-5 bg-[#FDE047]">🎞️ 20 Film Filter</span>
 
-          <div class="hidden sm:block absolute inset-0 bg-zinc-900 rounded-3xl translate-x-4 translate-y-3 rotate-6"></div>
+          <div class="hidden sm:block absolute inset-0 bg-zinc-900 rounded-3xl translate-x-4 translate-y-3 rotate-6 transition-transform duration-300"></div>
 
-          <div id="hero-strip-card" class="relative bg-[#FFF7ED] border-2 border-zinc-900 rounded-3xl p-4 neo-shadow -rotate-2 hover:rotate-0 transition duration-300 w-72 sm:w-80">
+          <div id="hero-strip-card" class="hero-strip-anim relative bg-[#FFF7ED] border-2 border-zinc-900 rounded-3xl p-4 neo-shadow transition-colors duration-300 w-72 sm:w-80">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-dashed border-zinc-400">
               <span class="text-[10px] font-extrabold uppercase tracking-widest opacity-70">TICKET #026 · LIVE PREVIEW</span>
               <span class="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-bold">HD</span>
@@ -128,16 +128,16 @@
 
             <div class="space-y-2.5">
               <div class="h-24 rounded-xl bg-gradient-to-tr from-amber-200 via-orange-100 to-rose-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 01</span>
-                <span class="text-4xl">✌️😄</span>
+                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 01</span>
+                <span class="text-4xl hero-emoji-bounce">✌️😄</span>
               </div>
               <div class="h-24 rounded-xl bg-gradient-to-tr from-lime-200 via-emerald-100 to-teal-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 02</span>
-                <span class="text-4xl">🫰✨</span>
+                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 02</span>
+                <span class="text-4xl hero-emoji-bounce" style="animation-delay: 0.5s;">🫰✨</span>
               </div>
               <div class="h-24 rounded-xl bg-gradient-to-tr from-violet-200 via-fuchsia-100 to-sky-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/80 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 03</span>
-                <span class="text-4xl">😎🔥</span>
+                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 03</span>
+                <span class="text-4xl hero-emoji-bounce" style="animation-delay: 1s;">😎🔥</span>
               </div>
             </div>
 
@@ -148,16 +148,17 @@
           </div>
         </div>
 
-        <div class="mt-7 flex items-center gap-2 bg-white px-3 py-2 rounded-full border-2 border-zinc-900 neo-shadow-sm">
+        <div class="anim-up delay-5 mt-7 flex items-center gap-2 bg-white px-3 py-2 rounded-full border-2 border-zinc-900 neo-shadow-sm">
           <span class="text-[11px] font-extrabold text-zinc-500 pl-1">Coba Tema:</span>
-          <button data-demo-bg="#FFF7ED" data-demo-text="#18181B" class="w-5 h-5 rounded-full bg-[#FFF7ED] border-2 border-zinc-900" title="Editorial Cream"></button>
-          <button data-demo-bg="#18181B" data-demo-text="#FAFAFA" class="w-5 h-5 rounded-full bg-[#18181B] border-2 border-zinc-900" title="Midnight Noir"></button>
-          <button data-demo-bg="#FFE4E6" data-demo-text="#881337" class="w-5 h-5 rounded-full bg-[#FFE4E6] border-2 border-zinc-900" title="Sakura Pink"></button>
-          <button data-demo-bg="#ECFCCB" data-demo-text="#1A2E05" class="w-5 h-5 rounded-full bg-[#ECFCCB] border-2 border-zinc-900" title="Matcha Pop"></button>
+          <button data-demo-bg="#FFF7ED" data-demo-text="#18181B" class="w-5 h-5 rounded-full bg-[#FFF7ED] border-2 border-zinc-900 hover:scale-125 transition" title="Editorial Cream"></button>
+          <button data-demo-bg="#18181B" data-demo-text="#FAFAFA" class="w-5 h-5 rounded-full bg-[#18181B] border-2 border-zinc-900 hover:scale-125 transition" title="Midnight Noir"></button>
+          <button data-demo-bg="#FFE4E6" data-demo-text="#881337" class="w-5 h-5 rounded-full bg-[#FFE4E6] border-2 border-zinc-900 hover:scale-125 transition" title="Sakura Pink"></button>
+          <button data-demo-bg="#ECFCCB" data-demo-text="#1A2E05" class="w-5 h-5 rounded-full bg-[#ECFCCB] border-2 border-zinc-900 hover:scale-125 transition" title="Matcha Pop"></button>
         </div>
       </div>
     </section>
 
+    <!-- SECTION: CARA PAKAI -->
     <section id="cara-pakai" class="border-t-2 border-zinc-900 bg-white py-12">
       <div class="max-w-6xl mx-auto px-4 space-y-8">
         <div class="flex flex-wrap items-end justify-between gap-4">
@@ -169,19 +170,19 @@
         </div>
 
         <div class="grid md:grid-cols-3 gap-5">
-          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+          <div class="reveal-card p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm hover:-translate-y-1 transition-transform space-y-2">
             <span class="inline-block px-3 py-1 rounded-lg bg-[#D9F99D] border border-zinc-900 text-xs font-extrabold">01 · JEPRET / UPLOAD</span>
             <h3 class="font-display font-bold text-lg">Ambil 3–4 Gaya Terbaik</h3>
             <p class="text-xs text-zinc-600 leading-relaxed">Pakai fitur Auto-Snap dengan hitung mundur otomatis, atau pilih foto terbaik dari galeri HP dan laptop.</p>
           </div>
 
-          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+          <div class="reveal-card p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm hover:-translate-y-1 transition-transform space-y-2" style="transition-delay: 0.12s;">
             <span class="inline-block px-3 py-1 rounded-lg bg-[#FDE047] border border-zinc-900 text-xs font-extrabold">02 · KUSTOMISASI BEBAS</span>
             <h3 class="font-display font-bold text-lg">Geser Stiker & Atur Bingkai</h3>
             <p class="text-xs text-zinc-600 leading-relaxed">Klik stiker untuk menempelkannya, lalu geser bebas di atas strip, atur ukuran serta kemiringannya.</p>
           </div>
 
-          <div class="p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm space-y-2">
+          <div class="reveal-card p-6 rounded-3xl bg-[#FAF8F5] border-2 border-zinc-900 neo-shadow-sm hover:-translate-y-1 transition-transform space-y-2" style="transition-delay: 0.24s;">
             <span class="inline-block px-3 py-1 rounded-lg bg-[#FF5A36] text-white border border-zinc-900 text-xs font-extrabold">03 · UNDUH INSTAN</span>
             <h3 class="font-display font-bold text-lg">Simpan PNG HD & Animasi GIF</h3>
             <p class="text-xs text-zinc-600 leading-relaxed">Unduh hasil cetakan resolusi tinggi siap cetak atau bagikan versi animasi bergerak (.GIF) ke media sosial.</p>
@@ -394,7 +395,7 @@
             <div id="template-list" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1"></div>
           </div>
 
-         <!-- 3. FILTER FILM & CAPTION -->
+          <!-- 3. FILTER FILM & CAPTION -->
           <div class="bg-white rounded-2xl border-2 border-zinc-900 p-4 space-y-3">
             <h3 class="font-display font-bold text-sm">3. Film Filter & Teks Bingkai</h3>
             <div id="filter-categories" class="flex flex-wrap gap-1.5"></div>
@@ -453,15 +454,52 @@
     POTREK STUDIO · Semua foto diproses secara lokal di browser Anda
   </footer>
 
+  <!-- SCRIPT ANIMASI LANDING PAGE (3D TILT, SPRING POP & SCROLL REVEAL) -->
   <script>
-    document.querySelectorAll("[data-demo-bg]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const card = document.getElementById("hero-strip-card");
-        if (!card) return;
-        card.style.backgroundColor = btn.dataset.demoBg;
-        card.style.color = btn.dataset.demoText;
+    (function () {
+      const card = document.getElementById("hero-strip-card");
+      const tiltZone = document.getElementById("hero-tilt-zone");
+
+      document.querySelectorAll("[data-demo-bg]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!card) return;
+          card.style.backgroundColor = btn.dataset.demoBg;
+          card.style.color = btn.dataset.demoText;
+          card.classList.remove("card-spring");
+          void card.offsetWidth;
+          card.classList.add("card-spring");
+        });
       });
-    });
+
+      if (tiltZone && card) {
+        tiltZone.addEventListener("mousemove", (e) => {
+          const rect = tiltZone.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transition = "transform 0.1s ease-out, background-color 0.3s ease";
+          card.style.transform = `perspective(700px) rotate(-2deg) rotateY(${x * 16}deg) rotateX(${-y * 16}deg) scale(1.02)`;
+        });
+
+        tiltZone.addEventListener("mouseleave", () => {
+          card.style.transition = "transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease";
+          card.style.transform = "perspective(700px) rotate(-2deg) rotateY(0deg) rotateX(0deg)";
+        });
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+
+      document.querySelectorAll(".reveal-card").forEach((el) => observer.observe(el));
+    })();
   </script>
 
   <!-- URUTAN LOAD MODUL -->

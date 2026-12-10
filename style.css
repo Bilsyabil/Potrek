@@ -1,0 +1,234 @@
+:root {
+  --bg-alabaster: #FAF8F5;
+  --ink-dark: #18181B;
+  --accent-coral: #FF5A36;
+  --accent-lime: #D9F99D;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-alabaster);
+  color: var(--ink-dark);
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 90, 54, 0.08), transparent 28%),
+    radial-gradient(circle at 88% 22%, rgba(217, 249, 157, 0.35), transparent 32%),
+    radial-gradient(#d4d4d8 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.neo-shadow {
+  box-shadow: 6px 6px 0px #18181B;
+}
+
+.neo-shadow-sm {
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.video-mirrored {
+  transform: scaleX(-1);
+}
+
+.step-pill {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #18181B;
+  background: #ffffff;
+  color: #71717A;
+  transition: all 0.15s ease;
+}
+
+.step-pill.active {
+  background: #D9F99D;
+  color: #18181B;
+  box-shadow: 2px 2px 0px #18181B;
+}
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid #18181B;
+  background: #FAF8F5;
+  transition: all 0.15s ease;
+}
+
+.layout-card:hover {
+  background: #ffffff;
+}
+
+.layout-card.active {
+  background: #D9F99D;
+  box-shadow: 3px 3px 0px #18181B;
+}
+
+.floating-badge {
+  position: absolute;
+  z-index: 20;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #18181B;
+  box-shadow: 3px 3px 0px #18181B;
+  font-size: 11px;
+  font-weight: 800;
+  color: #18181B;
+}
+
+.ctrl-btn {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 2px solid #18181B;
+  background: #FAF8F5;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  background: #e4e4e7;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  width: max-content;
+  animation: marqueeScroll 24s linear infinite;
+}
+
+@keyframes cameraFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+.flash-active {
+  animation: cameraFlash 0.35s ease-out forwards;
+}
+/* --- ANIMASI HALAMAN DEPAN (LANDING PAGE) --- */
+
+@keyframes heroSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-up {
+  opacity: 0;
+  animation: heroSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.18s; }
+.delay-3 { animation-delay: 0.28s; }
+.delay-4 { animation-delay: 0.38s; }
+.delay-5 { animation-delay: 0.48s; }
+
+@keyframes stripEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.92) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-2deg);
+  }
+}
+
+.hero-strip-anim {
+  animation: stripEntrance 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@keyframes floatA {
+  0%, 100% { transform: translateY(0px) rotate(-10deg); }
+  50% { transform: translateY(-8px) rotate(-6deg); }
+}
+
+@keyframes floatB {
+  0%, 100% { transform: translateY(0px) rotate(8deg); }
+  50% { transform: translateY(-9px) rotate(12deg); }
+}
+
+.float-badge-a {
+  animation: floatA 3.6s ease-in-out infinite;
+}
+
+.float-badge-b {
+  animation: floatB 4.2s ease-in-out infinite;
+}
+
+@keyframes emojiWiggle {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.1) rotate(-6deg); }
+  75% { transform: scale(1.1) rotate(6deg); }
+}
+
+.hero-emoji-bounce {
+  display: inline-block;
+  animation: emojiWiggle 3.2s ease-in-out infinite;
+}
+
+@keyframes cardSpringPop {
+  0% { transform: scale(0.96) rotate(-2deg); }
+  55% { transform: scale(1.03) rotate(0deg); }
+  100% { transform: scale(1) rotate(-2deg); }
+}
+
+.card-spring {
+  animation: cardSpringPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -75%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: rotate(25deg);
+  animation: shimmerSweep 3.8s infinite;
+}
+
+@keyframes shimmerSweep {
+  0% { left: -75%; }
+  35%, 100% { left: 135%; }
+}
+
+.reveal-card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-card.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
