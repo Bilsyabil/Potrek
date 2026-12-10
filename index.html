@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="min-h-screen flex flex-col selection:bg-[#FF5A36] selection:text-white">
+<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-[#FF5A36] selection:text-white">
 
   <!-- TOP RUNNING TICKER -->
   <div class="bg-zinc-900 text-[#D9F99D] text-[11px] font-extrabold tracking-widest uppercase py-1.5 overflow-hidden border-b-2 border-zinc-900">
@@ -29,36 +29,36 @@
 
   <!-- NAVBAR -->
   <header class="w-full border-b-2 border-zinc-900 bg-[#FAF8F5]/95 backdrop-blur sticky top-0 z-40">
-  <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-    <button id="btn-logo-home" class="flex items-center gap-2.5 text-left group min-w-0">
-      <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#FF5A36] border-2 border-zinc-900 neo-shadow-sm flex items-center justify-center text-white font-bold text-base sm:text-lg group-hover:-rotate-6 transition">✦</span>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span class="font-display font-bold text-lg sm:text-xl tracking-tight leading-none">POTREK</span>
-          <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-[#D9F99D] border border-zinc-900 rounded">BOOTH</span>
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 min-w-0">
+      <button id="btn-logo-home" class="flex items-center gap-2 text-left group min-w-0">
+        <span class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-[#FF5A36] border-2 border-zinc-900 neo-shadow-sm flex items-center justify-center text-white font-bold text-base sm:text-lg group-hover:-rotate-6 transition">✦</span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-display font-bold text-base sm:text-xl tracking-tight leading-none">POTREK</span>
+            <span class="px-1.5 py-0.5 text-[9px] font-extrabold bg-[#D9F99D] border border-zinc-900 rounded shrink-0">BOOTH</span>
+          </div>
+          <span class="block text-[10px] sm:text-[11px] font-semibold text-zinc-500 truncate">Potret & Cekrek Instan</span>
         </div>
-        <span class="hidden xs:inline-block sm:inline-block text-[11px] font-semibold text-zinc-500 truncate">Potret & Cekrek Instan</span>
-      </div>
-    </button>
-
-    <div id="step-indicator" class="hidden lg:flex items-center gap-2 text-xs font-bold shrink-0">
-      <span data-step-badge="1" class="step-pill active">1. Ambil Foto</span>
-      <span class="text-zinc-400">→</span>
-      <span data-step-badge="2" class="step-pill">2. Desain Strip</span>
-      <span class="text-zinc-400">→</span>
-      <span data-step-badge="3" class="step-pill">3. Simpan</span>
-    </div>
-
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <a href="#cara-pakai" class="hidden md:inline-block px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-[#FAF8F5] text-xs font-bold hover:bg-zinc-200 transition">
-        Cara Pakai
-      </a>
-      <button id="btn-sound-toggle" class="px-2.5 sm:px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-white text-[11px] sm:text-xs font-bold hover:bg-zinc-100 transition whitespace-nowrap">
-        🔊 SFX: ON
       </button>
+
+      <div id="step-indicator" class="hidden xl:flex items-center gap-2 text-xs font-bold shrink-0">
+        <span data-step-badge="1" class="step-pill active">1. Ambil Foto</span>
+        <span class="text-zinc-400">→</span>
+        <span data-step-badge="2" class="step-pill">2. Desain Strip</span>
+        <span class="text-zinc-400">→</span>
+        <span data-step-badge="3" class="step-pill">3. Simpan</span>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="#cara-pakai" class="hidden md:inline-block px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-[#FAF8F5] text-xs font-bold hover:bg-zinc-200 transition whitespace-nowrap">
+          Cara Pakai
+        </a>
+        <button id="btn-sound-toggle" class="px-2.5 sm:px-3 py-1.5 rounded-full border-2 border-zinc-900 bg-white text-[11px] sm:text-xs font-bold hover:bg-zinc-100 transition whitespace-nowrap shrink-0">
+          🔊 SFX: ON
+        </button>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <!-- HALAMAN DEPAN (LANDING PAGE) -->
   <main id="landing-view" class="flex-1">
@@ -503,11 +503,11 @@
   </script>
 
   <!-- URUTAN LOAD MODUL -->
-  <script src="js/data-templates.js?v=4"></script>
+  <script src="js/data-templates.js?v=6"></script>
   <script src="js/data-stickers.js?v=6"></script>
-  <script src="js/camera.js?v=4"></script>
-  <script src="js/renderer.js?v=4"></script>
-  <script src="js/exporter.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/camera.js?v=6"></script>
+  <script src="js/renderer.js?v=6"></script>
+  <script src="js/exporter.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

@@ -5,7 +5,10 @@
   --accent-lime: #D9F99D;
 }
 
-html {
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
   scroll-behavior: smooth;
 }
 
@@ -37,17 +40,17 @@ body {
 }
 
 .step-pill {
-  padding: 0.35rem 0.75rem;
-  border-radius: 9999px;
+  padding: 6px 14px;
+  border-radius: 999px;
   border: 2px solid #18181B;
-  background-color: #FFFFFF;
-  color: #52525B;
+  background: #ffffff;
+  color: #71717A;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .step-pill.active {
-  background-color: #D9F99D;
+  background: #D9F99D;
   color: #18181B;
   box-shadow: 2px 2px 0px #18181B;
 }
@@ -85,18 +88,18 @@ body {
 }
 
 .ctrl-btn {
-  padding: 0.45rem 0.7rem;
-  border-radius: 0.75rem;
+  padding: 8px 12px;
+  border-radius: 12px;
   border: 2px solid #18181B;
-  background-color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 800;
+  background: #FAF8F5;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
   transition: background 0.15s ease;
 }
 
 .ctrl-btn:hover {
-  background-color: #F4F4F5;
+  background: #e4e4e7;
 }
 
 @keyframes marqueeScroll {
