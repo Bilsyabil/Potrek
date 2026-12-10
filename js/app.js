@@ -157,7 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-function renderTemplateGrid() {
+  function renderTemplateGrid() {
     const cat = Renderer.state.templateCategory;
     const list =
       cat === "Semua"
@@ -212,7 +212,6 @@ function renderTemplateGrid() {
   }
 
   function buildCustomizationUI() {
-    // Kategori Stiker
     const stkCatContainer = document.getElementById("sticker-categories");
     stkCatContainer.innerHTML = Stickers.CATEGORIES.map(
       (cat) => `
@@ -230,7 +229,6 @@ function renderTemplateGrid() {
 
     renderStickerGrid();
 
-    // Kategori Template
     const catContainer = document.getElementById("template-categories");
     catContainer.innerHTML = Templates.CATEGORIES.map(
       (cat) => `
@@ -248,7 +246,6 @@ function renderTemplateGrid() {
 
     renderTemplateGrid();
 
-    // Kategori Filter Film
     const filterCatContainer = document.getElementById("filter-categories");
     if (filterCatContainer) {
       filterCatContainer.innerHTML = Templates.FILTER_CATEGORIES.map(
@@ -293,7 +290,6 @@ function renderTemplateGrid() {
     document.getElementById("sticker-rot-val").textContent = active.rotation;
   }
 
-  // INTERAKSI SERET STIKER & PILIH SLOT PADA KANVAS STEP 2
   stripCanvas.addEventListener("pointerdown", async (e) => {
     const hitStickerUid = Renderer.hitTestSticker(stripCanvas, e.clientX, e.clientY);
     if (hitStickerUid) {
@@ -341,7 +337,6 @@ function renderTemplateGrid() {
     }
   });
 
-  // EVENT LISTENERS KONTROL STIKER
   document.getElementById("range-sticker-size").addEventListener("input", async (e) => {
     const active = Renderer.getSelectedSticker();
     if (!active) return;
@@ -386,7 +381,6 @@ function renderTemplateGrid() {
     e.target.value = "";
   });
 
-  // EVENT LISTENERS UTAMA LAINNYA
   document.querySelectorAll("#landing-layout-choices .layout-card").forEach((card) => {
     card.addEventListener("click", () => {
       document.querySelectorAll("#landing-layout-choices .layout-card").forEach((c) => c.classList.remove("active"));
@@ -454,10 +448,13 @@ function renderTemplateGrid() {
 
   document.getElementById("file-input").addEventListener("change", async (e) => {
     const urls = await Camera.readUploadedFiles(e.target.files, Renderer.state.slots.length);
-    for (let i = 0; i < urls.length; i++) {
-      await Renderer.setSlotImage(i, urls[i]);
+    for (const url of urls) {
+      const emptyIdx = Renderer.state.slots.findIndex((s) => s === null);
+      if (emptyIdx === -1) break;
+      await Renderer.setSlotImage(emptyIdx, url);
     }
     renderSlotThumbnails();
+    e.target.value = "";
   });
 
   document.getElementById("btn-clear-all").addEventListener("click", () => {
