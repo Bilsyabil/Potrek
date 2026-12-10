@@ -37,16 +37,17 @@ body {
 }
 
 .step-pill {
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
   border: 2px solid #18181B;
-  background: #ffffff;
-  color: #71717A;
+  background-color: #FFFFFF;
+  color: #52525B;
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
 .step-pill.active {
-  background: #D9F99D;
+  background-color: #D9F99D;
   color: #18181B;
   box-shadow: 2px 2px 0px #18181B;
 }
@@ -84,17 +85,18 @@ body {
 }
 
 .ctrl-btn {
-  padding: 8px 12px;
-  border-radius: 12px;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.75rem;
   border: 2px solid #18181B;
-  background: #FAF8F5;
-  font-size: 12px;
-  font-weight: 700;
+  background-color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
   transition: background 0.15s ease;
 }
 
 .ctrl-btn:hover {
-  background: #e4e4e7;
+  background-color: #F4F4F5;
 }
 
 @keyframes marqueeScroll {
@@ -115,6 +117,7 @@ body {
 .flash-active {
   animation: cameraFlash 0.35s ease-out forwards;
 }
+
 /* --- ANIMASI HALAMAN DEPAN (LANDING PAGE) --- */
 
 @keyframes heroSlideUp {
