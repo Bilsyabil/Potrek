@@ -238,13 +238,26 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* --- RESPONSIVE STEP BAR HP & SCROLL SAFETY --- */
 @media (max-width: 1279px) {
-  #step-indicator {
-    display: none !important;
+  #mobile-step-bar .step-pill {
+    padding: 4px 10px;
+    font-size: 10px;
   }
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 header,
+#mobile-step-bar,
 main,
 section,
 footer {
