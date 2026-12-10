@@ -2,6 +2,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const { Templates, Stickers, Camera, Renderer, Exporter } = window.Potrek;
 
   let timerSeconds = 3;
+  let flashEnabled = true;
   let poseIndex = 0;
   let isCapturing = false;
   let isDraggingSticker = false;
@@ -74,10 +75,30 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function triggerFlash() {
-    const flash = document.getElementById("flash-overlay");
-    flash.classList.remove("flash-active");
-    void flash.offsetWidth;
-    flash.classList.add("flash-active");
+    if (!flashEnabled) return Promise.resolve();
+
+    const boxFlash = document.getElementById("flash-overlay");
+    if (boxFlash) {
+      boxFlash.classList.remove("flash-active");
+      void boxFlash.offsetWidth;
+      boxFlash.classList.add("flash-active");
+    }
+
+    const screenFlash = document.getElementById("screen-flash-overlay");
+    if (!screenFlash) return Promise.resolve();
+
+    return new Promise((resolve) => {
+      screenFlash.style.transition = "none";
+      screenFlash.style.opacity = "1";
+
+      setTimeout(() => {
+        resolve();
+        requestAnimationFrame(() => {
+          screenFlash.style.transition = "opacity 350ms ease-out";
+          screenFlash.style.opacity = "0";
+        });
+      }, 120);
+    });
   }
 
   function runCountdown(seconds) {
@@ -109,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     isCapturing = true;
     await runCountdown(timerSeconds);
-    triggerFlash();
+    await triggerFlash();
     const dataUrl = Camera.captureFrame(videoEl);
     await Renderer.setSlotImage(emptyIdx, dataUrl);
     renderSlotThumbnails();
@@ -122,7 +143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     for (let i = 0; i < Renderer.state.slots.length; i++) {
       if (Renderer.state.slots[i] !== null) continue;
       await runCountdown(timerSeconds);
-      triggerFlash();
+      await triggerFlash();
       const dataUrl = Camera.captureFrame(videoEl);
       await Renderer.setSlotImage(i, dataUrl);
       renderSlotThumbnails();
@@ -165,14 +186,44 @@ document.addEventListener("DOMContentLoaded", () => {
         : Templates.ITEMS.filter((t) => t.category === cat);
 
     const tplContainer = document.getElementById("template-list");
+    tplContainer.className = "grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto pr-1";
+
     tplContainer.innerHTML = list
-      .map(
-        (t) => `
-        <button data-tpl-id="${t.id}" class="p-2 rounded-xl border-2 ${Renderer.state.templateId === t.id ? "border-[#FF5A36] bg-[#FFF7ED]" : "border-zinc-900 bg-white"} text-left text-xs font-extrabold flex items-center gap-2 hover:bg-zinc-50 transition">
-          <span class="w-5 h-5 rounded-full border border-zinc-900 shrink-0 flex items-center justify-center text-[10px]" style="background:${t.preview || t.bg}">${t.icon || ""}</span>
-          <span class="truncate">${t.name}</span>
-        </button>`
-      )
+      .map((t) => {
+        const isActive = Renderer.state.templateId === t.id && !Renderer.state.customBg;
+        const desc = t.desc || t.subtitle || t.category || "Photo Strip";
+        const previewBox = t.thumb
+          ? `<img
+               src="${t.thumb}"
+               alt="${t.name}"
+               loading="lazy"
+               class="w-full h-28 object-contain rounded-lg border border-zinc-900 bg-white"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+             />
+             <div class="hidden w-full h-28 rounded-lg border border-zinc-900 items-center justify-center text-xl font-extrabold" style="background:${t.preview || t.bg}; color:${t.text || "#18181B"};">
+               ${t.icon || "✦"}
+             </div>`
+          : `<div class="w-full h-28 rounded-lg border border-zinc-900 flex items-center justify-center text-xl font-extrabold" style="background:${t.preview || t.bg}; color:${t.text || "#18181B"};">
+               ${t.icon || "✦"}
+             </div>`;
+
+        return `
+          <button
+            type="button"
+            data-tpl-id="${t.id}"
+            class="p-2 rounded-xl border-2 text-left transition flex flex-col gap-1.5 ${
+              isActive
+                ? "border-[#FF5A36] bg-[#FFF7ED] shadow-[2px_2px_0px_#FF5A36]"
+                : "border-zinc-900 bg-[#FAF8F5] hover:bg-white shadow-[2px_2px_0px_#18181B]"
+            }"
+          >
+            ${previewBox}
+            <div class="w-full min-w-0 pt-0.5">
+              <div class="font-extrabold text-xs text-zinc-900 truncate">${t.name}</div>
+              <div class="text-[10px] font-medium text-zinc-600 leading-tight line-clamp-2">${desc}</div>
+            </div>
+          </button>`;
+      })
       .join("");
 
     tplContainer.querySelectorAll("[data-tpl-id]").forEach((btn) => {
@@ -412,6 +463,16 @@ document.addEventListener("DOMContentLoaded", () => {
     Camera.soundEnabled = !Camera.soundEnabled;
     e.target.textContent = Camera.soundEnabled ? "🔊 SFX: ON" : "🔇 SFX: OFF";
   });
+
+  const btnFlashToggle = document.getElementById("btn-flash-toggle");
+  if (btnFlashToggle) {
+    btnFlashToggle.addEventListener("click", () => {
+      flashEnabled = !flashEnabled;
+      btnFlashToggle.textContent = flashEnabled ? "⚡ Flash: ON" : "⚡ Flash: OFF";
+      btnFlashToggle.classList.toggle("bg-[#FEF08A]", flashEnabled);
+      btnFlashToggle.classList.toggle("bg-white", !flashEnabled);
+    });
+  }
 
   document.getElementById("tab-camera").addEventListener("click", () => {
     document.getElementById("camera-panel").classList.remove("hidden");

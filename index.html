@@ -85,13 +85,13 @@
         </h1>
 
         <p class="anim-up delay-3 text-zinc-600 text-base sm:text-lg max-w-xl leading-relaxed">
-          Tidak perlu antre di mall. Gunakan webcam atau kamera HP, tempel stiker estetik sesuka hati, pilih 20 filter analog, lalu unduh hasilnya dalam format <strong>HD PNG</strong> maupun animasi <strong>.GIF</strong>.
+          Tidak perlu antre di mall. Gunakan webcam atau kamera HP, tempel stiker estetik sesuka hati, pilih Puluhan filter analog, lalu unduh hasilnya dalam format <strong>HD PNG</strong> maupun animasi <strong>.GIF</strong>.
         </p>
 
         <div class="anim-up delay-4 bg-white border-2 border-zinc-900 rounded-2xl p-4 neo-shadow-sm space-y-3 max-w-xl">
           <div class="flex items-center justify-between">
             <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Langkah 1 — Pilih Format Cetakan:</p>
-            <span class="text-[11px] font-bold text-[#FF5A36]">Gratis · 100% Lokal</span>
+            <span class="text-[11px] font-bold text-[#FF5A36]">Gratis · 100% </span>
           </div>
           <div class="grid grid-cols-3 gap-2.5" id="landing-layout-choices">
             <button data-layout="4-strip" class="layout-card active">
@@ -127,13 +127,13 @@
       <div class="lg:col-span-5 flex flex-col items-center">
         <div id="hero-tilt-zone" class="relative py-2">
           <span class="floating-badge float-badge-a -top-4 -left-6 bg-[#D9F99D]">✨ Free-Drag Stiker</span>
-          <span class="floating-badge float-badge-b -bottom-3 -right-5 bg-[#FDE047]">🎞️ 20 Film Filter</span>
+          <span class="floating-badge float-badge-b -bottom-3 -right-5 bg-[#FDE047]">🎞️ 20+ Film Filter</span>
 
           <div class="hidden sm:block absolute inset-0 bg-zinc-900 rounded-3xl translate-x-4 translate-y-3 rotate-6 transition-transform duration-300"></div>
 
           <div id="hero-strip-card" class="hero-strip-anim relative bg-[#FFF7ED] border-2 border-zinc-900 rounded-3xl p-4 neo-shadow transition-colors duration-300 w-72 sm:w-80">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-dashed border-zinc-400">
-              <span class="text-[10px] font-extrabold uppercase tracking-widest opacity-70">TICKET #026 · LIVE PREVIEW</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest opacity-70">Ide Pose · LIVE PREVIEW</span>
               <span class="px-2 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-bold">HD</span>
             </div>
 
@@ -160,7 +160,7 @@
 
             <div class="pt-3 mt-3 border-t border-dashed border-zinc-400 flex justify-between items-center text-xs font-extrabold">
               <span>POTREK STUDIO</span>
-              <span>10 DES 2026</span>
+              <span>East 2026</span>
             </div>
           </div>
         </div>
@@ -265,6 +265,9 @@
             <div class="p-4 bg-white border-t-2 border-zinc-900 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
                 <button id="btn-timer" class="ctrl-btn">⏱️ Timer: 3s</button>
+                <button id="btn-flash-toggle" type="button" class="px-3 py-1.5 rounded-xl border-2 border-zinc-900 bg-[#FEF08A] text-xs font-extrabold hover:bg-yellow-300 transition">
+                  ⚡ Flash: ON
+                </button>
                 <button id="btn-mirror" class="ctrl-btn">🪞 Mirror: ON</button>
                 <button id="btn-flip" class="ctrl-btn">🔄 Balik Kamera</button>
               </div>
@@ -538,12 +541,15 @@
     })();
   </script>
 
+  <!-- SCREEN FLASH OVERLAY -->
+  <div id="screen-flash-overlay" class="fixed inset-0 bg-white z-[9999] pointer-events-none opacity-0 transition-opacity duration-300"></div>
+
   <!-- URUTAN LOAD MODUL -->
-  <script src="js/data-templates.js?v=6"></script>
-  <script src="js/data-stickers.js?v=6"></script>
-  <script src="js/camera.js?v=6"></script>
-  <script src="js/renderer.js?v=6"></script>
-  <script src="js/exporter.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/data-templates.js?v=7"></script>
+  <script src="js/data-stickers.js?v=7"></script>
+  <script src="js/camera.js?v=7"></script>
+  <script src="js/renderer.js?v=7"></script>
+  <script src="js/exporter.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
