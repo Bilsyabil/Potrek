@@ -12,8 +12,8 @@ Potrek.Camera = {
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: this.facingMode,
-          width: { ideal: 1280 },
-          height: { ideal: 960 }
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
         },
         audio: false
       });
@@ -68,7 +68,8 @@ Potrek.Camera = {
   playShutterSound() {
     if (!this.soundEnabled) return;
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
@@ -80,16 +81,19 @@ Potrek.Camera = {
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.1);
+      osc.onended = () => ctx.close().catch(() => {});
     } catch (_) {}
   },
 
   captureFrame(videoEl) {
     const canvas = document.createElement("canvas");
-    const w = videoEl.videoWidth || 960;
-    const h = videoEl.videoHeight || 720;
+    const w = videoEl.videoWidth || 1280;
+    const h = videoEl.videoHeight || 960;
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
 
     if (this.isMirrored) {
       ctx.translate(w, 0);
@@ -101,16 +105,18 @@ Potrek.Camera = {
   },
 
   readUploadedFiles(fileList, maxFiles) {
-    const files = Array.from(fileList).slice(0, maxFiles);
+    const files = Array.from(fileList || []).slice(0, maxFiles);
     return Promise.all(
       files.map(
         (file) =>
           new Promise((resolve) => {
+            if (!file) return resolve(null);
             const reader = new FileReader();
             reader.onload = (e) => resolve(e.target.result);
+            reader.onerror = () => resolve(null);
             reader.readAsDataURL(file);
           })
       )
-    );
+    ).then((results) => results.filter(Boolean));
   }
 };

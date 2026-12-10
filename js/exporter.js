@@ -9,12 +9,42 @@ Potrek.Exporter = {
       ctx.imageSmoothingQuality = "high";
     }
 
-    await Potrek.Renderer.renderStrip(offscreen, 1600, false);
+    // Naikkan lebar render ke 2400px agar detail foto dari galeri/kamera tetap tajam
+    await Potrek.Renderer.renderStrip(offscreen, 2400, false);
 
-    const link = document.createElement("a");
-    link.download = `potrek-strip-${Date.now()}.png`;
-    link.href = offscreen.toDataURL("image/png", 1.0);
-    link.click();
+    return new Promise((resolve) => {
+      const filename = `potrek-strip-${Date.now()}.png`;
+
+      if (typeof offscreen.toBlob === "function") {
+        offscreen.toBlob((blob) => {
+          if (!blob) {
+            const fallbackLink = document.createElement("a");
+            fallbackLink.download = filename;
+            fallbackLink.href = offscreen.toDataURL("image/png");
+            fallbackLink.click();
+            resolve();
+            return;
+          }
+
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          resolve();
+        }, "image/png");
+      } else {
+        const link = document.createElement("a");
+        link.download = filename;
+        link.href = offscreen.toDataURL("image/png");
+        link.click();
+        resolve();
+      }
+    });
   },
 
   async downloadAnimatedGIF(onStatus) {
@@ -30,8 +60,8 @@ Potrek.Exporter = {
 
     const tpl = Potrek.Renderer.getTemplate();
     const filterCss = Potrek.Renderer.getFilterCss();
-    const frameW = 720;
-    const frameH = 630;
+    const frameW = 960;
+    const frameH = 840;
 
     const sequence = [...validSlots, ...validSlots.slice().reverse()];
     const frameImages = [];
@@ -46,45 +76,50 @@ Potrek.Exporter = {
 
       Potrek.Renderer.drawBackground(ctx, frameW, frameH, tpl);
 
-      const pad = 42;
+      const pad = 56;
       const boxW = frameW - pad * 2;
-      const boxH = frameH - 144;
+      const boxH = frameH - 192;
 
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(pad, pad, boxW, boxH, 20);
+      ctx.roundRect(pad, pad, boxW, boxH, 26);
       ctx.clip();
       Potrek.Renderer.drawFilteredSlot(ctx, pad, pad, boxW, boxH, item, filterCss);
       ctx.restore();
 
       ctx.fillStyle = tpl.text;
-      ctx.font = "700 32px 'Space Grotesk', sans-serif";
+      ctx.font = "700 42px 'Space Grotesk', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(Potrek.Renderer.state.caption || "POTREK STUDIO", frameW / 2, frameH - 38);
+      ctx.fillText(Potrek.Renderer.state.caption || "POTREK STUDIO", frameW / 2, frameH - 50);
 
       frameImages.push(c.toDataURL("image/png"));
     }
 
-    window.gifshot.createGIF(
-      {
-        images: frameImages,
-        gifWidth: frameW,
-        gifHeight: frameH,
-        interval: 0.4,
-        sampleInterval: 1,
-        numFrames: frameImages.length
-      },
-      (obj) => {
-        if (!obj.error) {
-          const a = document.createElement("a");
-          a.href = obj.image;
-          a.download = `potrek-animasi-${Date.now()}.gif`;
-          a.click();
-          if (onStatus) onStatus("Animasi .GIF berhasil diunduh!");
-        } else {
-          if (onStatus) onStatus("Gagal membuat file GIF.");
+    return new Promise((resolve) => {
+      window.gifshot.createGIF(
+        {
+          images: frameImages,
+          gifWidth: frameW,
+          gifHeight: frameH,
+          interval: 0.4,
+          sampleInterval: 1,
+          numFrames: frameImages.length
+        },
+        (obj) => {
+          if (!obj.error) {
+            const a = document.createElement("a");
+            a.href = obj.image;
+            a.download = `potrek-animasi-${Date.now()}.gif`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (onStatus) onStatus("Animasi .GIF berhasil diunduh!");
+          } else {
+            if (onStatus) onStatus("Gagal membuat file GIF.");
+          }
+          resolve();
         }
-      }
-    );
+      );
+    });
   }
 };
