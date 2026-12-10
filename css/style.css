@@ -241,6 +241,10 @@ body {
 
 /* --- RESPONSIVE STEP BAR HP & SCROLL SAFETY --- */
 @media (max-width: 1279px) {
+  #step-indicator {
+    display: none !important;
+  }
+
   #mobile-step-bar .step-pill {
     padding: 4px 10px;
     font-size: 10px;
