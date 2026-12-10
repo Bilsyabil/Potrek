@@ -238,3 +238,15 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+@media (max-width: 1279px) {
+  #step-indicator {
+    display: none !important;
+  }
+}
+
+header,
+main,
+section,
+footer {
+  max-width: 100vw;
+}
