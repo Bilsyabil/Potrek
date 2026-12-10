@@ -26,8 +26,27 @@ Potrek.Camera = {
     }
   },
 
+  async setTorch(enabled) {
+    try {
+      if (!this.stream) return false;
+      const track = this.stream.getVideoTracks()[0];
+      if (!track || typeof track.applyConstraints !== "function") return false;
+
+      const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+      if (!caps.torch) return false;
+
+      await track.applyConstraints({
+        advanced: [{ torch: Boolean(enabled) }]
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  },
+
   stop() {
     if (this.stream) {
+      this.setTorch(false);
       this.stream.getTracks().forEach((track) => track.stop());
       this.stream = null;
     }

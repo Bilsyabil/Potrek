@@ -74,31 +74,38 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("camera-placeholder").classList.toggle("hidden", ok);
   }
 
-  function triggerFlash() {
-    if (!flashEnabled) return Promise.resolve();
+  async function triggerFlash() {
+  if (!flashEnabled) return;
 
-    const boxFlash = document.getElementById("flash-overlay");
-    if (boxFlash) {
-      boxFlash.classList.remove("flash-active");
-      void boxFlash.offsetWidth;
-      boxFlash.classList.add("flash-active");
-    }
+  const torchTurnedOn = await Camera.setTorch(true);
 
-    const screenFlash = document.getElementById("screen-flash-overlay");
-    if (!screenFlash) return Promise.resolve();
+  const boxFlash = document.getElementById("flash-overlay");
+  if (boxFlash) {
+    boxFlash.classList.remove("flash-active");
+    void boxFlash.offsetWidth;
+    boxFlash.classList.add("flash-active");
+  }
 
-    return new Promise((resolve) => {
-      screenFlash.style.transition = "none";
-      screenFlash.style.opacity = "1";
+  const screenFlash = document.getElementById("screen-flash-overlay");
+  if (screenFlash) {
+    screenFlash.style.transition = "none";
+    screenFlash.style.opacity = "1";
+  }
 
-      setTimeout(() => {
-        resolve();
-        requestAnimationFrame(() => {
-          screenFlash.style.transition = "opacity 350ms ease-out";
-          screenFlash.style.opacity = "0";
-        });
-      }, 120);
+  await new Promise((resolve) => setTimeout(resolve, torchTurnedOn ? 220 : 120));
+
+  if (screenFlash) {
+    requestAnimationFrame(() => {
+      screenFlash.style.transition = "opacity 350ms ease-out";
+      screenFlash.style.opacity = "0";
     });
+  }
+
+  if (torchTurnedOn) {
+    setTimeout(() => {
+      Camera.setTorch(false);
+    }, 150);
+  }
   }
 
   function runCountdown(seconds) {
