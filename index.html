@@ -138,17 +138,23 @@
             </div>
 
             <div class="space-y-2.5">
-              <div class="h-24 rounded-xl bg-gradient-to-tr from-amber-200 via-orange-100 to-rose-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 01</span>
-                <span class="text-4xl hero-emoji-bounce">✌️😄</span>
+              <div data-shot-card class="shot-3d-wrap rounded-xl">
+                <div class="shot-3d-card h-24 rounded-xl bg-gradient-to-tr from-amber-200 via-orange-100 to-rose-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden cursor-crosshair">
+                  <span class="shot-3d-label text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 01</span>
+                  <span class="shot-3d-emoji text-4xl hero-emoji-bounce">✌️😄</span>
+                </div>
               </div>
-              <div class="h-24 rounded-xl bg-gradient-to-tr from-lime-200 via-emerald-100 to-teal-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 02</span>
-                <span class="text-4xl hero-emoji-bounce" style="animation-delay: 0.5s;">🫰✨</span>
+              <div data-shot-card class="shot-3d-wrap rounded-xl">
+                <div class="shot-3d-card h-24 rounded-xl bg-gradient-to-tr from-lime-200 via-emerald-100 to-teal-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden cursor-crosshair">
+                  <span class="shot-3d-label text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 02</span>
+                  <span class="shot-3d-emoji text-4xl hero-emoji-bounce" style="animation-delay: 0.5s;">🫰✨</span>
+                </div>
               </div>
-              <div class="h-24 rounded-xl bg-gradient-to-tr from-violet-200 via-fuchsia-100 to-sky-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden">
-                <span class="text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 03</span>
-                <span class="text-4xl hero-emoji-bounce" style="animation-delay: 1s;">😎🔥</span>
+              <div data-shot-card class="shot-3d-wrap rounded-xl">
+                <div class="shot-3d-card h-24 rounded-xl bg-gradient-to-tr from-violet-200 via-fuchsia-100 to-sky-200 border-2 border-zinc-900 flex items-center justify-between px-4 relative overflow-hidden cursor-crosshair">
+                  <span class="shot-3d-label text-xs font-extrabold bg-white/90 text-zinc-900 px-2 py-0.5 rounded-md border border-zinc-900">SHOT 03</span>
+                  <span class="shot-3d-emoji text-4xl hero-emoji-bounce" style="animation-delay: 1s;">😎🔥</span>
+                </div>
               </div>
             </div>
 
@@ -510,6 +516,25 @@
       );
 
       document.querySelectorAll(".reveal-card").forEach((el) => observer.observe(el));
+
+      document.querySelectorAll("[data-shot-card]").forEach((wrap) => {
+        const shotCard = wrap.querySelector(".shot-3d-card");
+        if (!shotCard) return;
+
+        wrap.addEventListener("mousemove", (e) => {
+          e.stopPropagation();
+          const rect = wrap.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          shotCard.classList.add("is-tilting");
+          shotCard.style.transform = `perspective(550px) rotateY(${x * 22}deg) rotateX(${-y * 22}deg) translateZ(12px) scale(1.03)`;
+        });
+
+        wrap.addEventListener("mouseleave", () => {
+          shotCard.classList.remove("is-tilting");
+          shotCard.style.transform = "perspective(550px) rotateY(0deg) rotateX(0deg) translateZ(0px) scale(1)";
+        });
+      });
     })();
   </script>
 

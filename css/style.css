@@ -267,3 +267,37 @@ section,
 footer {
   max-width: 100vw;
 }
+/* --- EFEK 3D INTERAKTIF PER SHOT (SHOT 01, 02, 03) --- */
+
+.shot-3d-wrap {
+  perspective: 600px;
+  transform-style: preserve-3d;
+}
+
+.shot-3d-card {
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shot-3d-card.is-tilting {
+  transition: transform 0.08s ease-out, box-shadow 0.12s ease-out;
+  box-shadow: 0 10px 20px -6px rgba(24, 24, 27, 0.28);
+  z-index: 15;
+}
+
+.shot-3d-label {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shot-3d-emoji {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shot-3d-card.is-tilting .shot-3d-label {
+  transform: translateZ(16px) scale(1.05);
+}
+
+.shot-3d-card.is-tilting .shot-3d-emoji {
+  transform: translateZ(26px) scale(1.16);
+}
