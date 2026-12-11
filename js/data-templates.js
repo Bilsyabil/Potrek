@@ -9,7 +9,7 @@ Potrek.Templates = {
 
   CATEGORIES: ["Semua", "Collage & Y2K", "Hero & Comic", "Estetik", "Retro", "Minimal", "Event"],
 
-  // 29 KOLEKSI TEMPLATE BINGKAI
+  // 30 KOLEKSI TEMPLATE BINGKAI
   ITEMS: [
     // COLLAGE & Y2K (INSPIRASI COLLAGE FRAMES)
     {
@@ -403,6 +403,22 @@ Potrek.Templates = {
       accent: "#E879F9",
       pattern: "tech-hud",
       decor: "stars"
+    },
+    {
+      id: "newspaper-calendar-2026",
+      category: "Retro",
+      name: "Calendar 2026",
+      icon: "📅",
+      desc: "3 foto vertikal dengan kalender koran 2026",
+      bg: "#FFFFFF",
+      bg2: null,
+      preview: "linear-gradient(180deg, #FFFFFF, #F4F4F5)",
+      text: "#111827",
+      accent: "#111827",
+      pattern: "newspaper-calendar-2026",
+      slotStyle: "clean",
+      decor: "none",
+      overlaySrc: null
     }
   ],
 
