@@ -9,7 +9,7 @@ Potrek.Templates = {
 
   CATEGORIES: ["Semua", "Collage & Y2K", "Hero & Comic", "Estetik", "Retro", "Minimal", "Event"],
 
-  // 30 KOLEKSI TEMPLATE BINGKAI
+  // KOLEKSI TEMPLATE BINGKAI
   ITEMS: [
     // COLLAGE & Y2K (INSPIRASI COLLAGE FRAMES)
     {
@@ -164,6 +164,21 @@ Potrek.Templates = {
     },
 
     // ESTETIK (KOREAN BOOTH & SCRAPBOOK)
+    {
+      id: "potrek-strawberry-3shots",
+      category: "Estetik",
+      name: "Potrek Strawberry",
+      icon: "🍓",
+      desc: "Tema stroberi & pita kotak-kotak digambar langsung di canvas",
+      bg: "#FDF7F2",
+      bg2: null,
+      preview: "linear-gradient(135deg, #FDF7F2, #FECDD3)",
+      text: "#9F1239",
+      accent: "#E11D48",
+      pattern: "strawberry-gingham",
+      slotStyle: "polaroid-thin",
+      decor: "strawberry-frame"
+    },
     {
       id: "coquette-lace",
       category: "Estetik",

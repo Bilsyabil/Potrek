@@ -278,6 +278,114 @@ Potrek.Renderer = {
     ctx.restore();
   },
 
+  drawStrawberryIcon(ctx, cx, cy, size, angle = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    // Daun hijau di atas stroberi
+    ctx.fillStyle = "#4D7C0F";
+    ctx.beginPath();
+    ctx.ellipse(-size * 0.25, -size * 0.78, size * 0.35, size * 0.14, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(size * 0.25, -size * 0.78, size * 0.35, size * 0.14, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Badan buah stroberi
+    ctx.fillStyle = "#E11D48";
+    ctx.beginPath();
+    ctx.moveTo(0, -size * 0.72);
+    ctx.bezierCurveTo(size * 0.85, -size * 0.72, size * 0.8, size * 0.35, 0, size * 0.85);
+    ctx.bezierCurveTo(-size * 0.8, size * 0.35, -size * 0.85, -size * 0.72, 0, -size * 0.72);
+    ctx.fill();
+
+    // Biji kecil stroberi
+    ctx.fillStyle = "#FEF08A";
+    const seeds = [
+      [-0.28, -0.25], [0.28, -0.25], [0, -0.05],
+      [-0.32, 0.15], [0.32, 0.15], [0, 0.38]
+    ];
+    seeds.forEach(([sx, sy]) => {
+      ctx.beginPath();
+      ctx.arc(sx * size, sy * size, Math.max(1, size * 0.055), 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    ctx.restore();
+  },
+
+  drawGinghamRibbon(ctx, cx, cy, scale, angle = 0) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+
+    const wingW = scale * 0.9;
+    const wingH = scale * 0.42;
+
+    ctx.fillStyle = "#FB7185";
+    ctx.strokeStyle = "#9F1239";
+    ctx.lineWidth = Math.max(1.5, scale * 0.04);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-wingW, -wingH);
+    ctx.lineTo(-wingW * 0.82, 0);
+    ctx.lineTo(-wingW, wingH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(wingW, -wingH);
+    ctx.lineTo(wingW * 0.82, 0);
+    ctx.lineTo(wingW, wingH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#E11D48";
+    ctx.beginPath();
+    ctx.roundRect(-scale * 0.16, -scale * 0.18, scale * 0.32, scale * 0.36, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  },
+
+  drawStrawberryGinghamBg(ctx, w, h) {
+    ctx.save();
+    ctx.fillStyle = "#FDF7F2";
+    ctx.fillRect(0, 0, w, h);
+
+    const bandH = Math.max(16, Math.round(h * 0.032));
+    const sq = Math.max(6, Math.round(w * 0.022));
+
+    const drawCheckBand = (topY) => {
+      for (let y = topY; y < topY + bandH; y += sq) {
+        for (let x = 0; x < w; x += sq) {
+          const even = (Math.floor(x / sq) + Math.floor((y - topY) / sq)) % 2 === 0;
+          ctx.fillStyle = even ? "#FDA4AF" : "#E11D48";
+          ctx.fillRect(x, y, sq, Math.min(sq, topY + bandH - y));
+        }
+      }
+    };
+
+    drawCheckBand(0);
+    drawCheckBand(h - bandH);
+
+    const sSize = Math.max(10, Math.round(w * 0.036));
+    const coords = [
+      [0.11, 0.14, -0.2], [0.89, 0.15, 0.25],
+      [0.10, 0.42, 0.15], [0.90, 0.48, -0.2],
+      [0.12, 0.72, -0.15], [0.88, 0.78, 0.2]
+    ];
+    coords.forEach(([px, py, ang]) => {
+      this.drawStrawberryIcon(ctx, w * px, h * py, sSize, ang);
+    });
+
+    ctx.restore();
+  },
+
   traceCloudPath(ctx, x, y, w, h) {
     const r = Math.min(w, h) * 0.13;
     const cols = Math.max(4, Math.round(w / (r * 1.45)));
@@ -353,6 +461,11 @@ Potrek.Renderer = {
   },
 
   drawBackground(ctx, w, h, tpl) {
+    if (tpl.pattern === "strawberry-gingham") {
+      this.drawStrawberryGinghamBg(ctx, w, h);
+      return;
+    }
+
     if (tpl.bg2) {
       const grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, tpl.bg);
@@ -597,7 +710,16 @@ Potrek.Renderer = {
     if (!tpl.decor || tpl.decor === "none") return;
     ctx.save();
 
-    if (tpl.decor === "win95") {
+    if (tpl.decor === "strawberry-frame") {
+      const bowScale = Math.max(14, Math.round(w * 0.055));
+      this.slotRects.forEach((s, idx) => {
+        if (idx % 2 === 0) {
+          this.drawGinghamRibbon(ctx, s.x + 6, s.y + 6, bowScale, -0.35);
+        } else {
+          this.drawGinghamRibbon(ctx, s.x + s.w - 6, s.y + 6, bowScale, 0.35);
+        }
+      });
+    } else if (tpl.decor === "win95") {
       const bx = w * 0.07;
       const by = h - w * 0.13;
       const bw = w * 0.34;
