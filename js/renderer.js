@@ -256,88 +256,6 @@ Potrek.Renderer = {
     ctx.restore();
   },
 
-  drawNewspaperCalendar(ctx, w, h, year = 2026) {
-    ctx.save();
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0, 0, w, h);
-
-    const marginX = Math.round(w * 0.035);
-    const colSideW = Math.round(w * 0.21);
-    const gapCenter = Math.round(w * 0.025);
-    const centerW = w - marginX * 2 - colSideW * 2 - gapCenter * 2;
-    const leftColX = marginX;
-    const centerX = marginX + colSideW + gapCenter;
-    const rightColX = centerX + centerW + gapCenter;
-
-    // Header atas & judul kalender
-    ctx.fillStyle = "#111827";
-    ctx.textAlign = "center";
-    ctx.font = `italic 700 ${Math.round(w * 0.032)}px Georgia, serif`;
-    ctx.fillText("✦ Photomatics ✦", w / 2, Math.round(h * 0.042));
-
-    const barTop = Math.round(h * 0.056);
-    const barH = Math.round(w * 0.036);
-    ctx.fillRect(marginX, barTop, w - marginX * 2, barH);
-
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = `700 ${Math.round(w * 0.017)}px 'Plus Jakarta Sans', sans-serif`;
-    ctx.textAlign = "left";
-    ctx.fillText("365 Days of Memories", marginX + Math.round(w * 0.012), barTop + barH * 0.68);
-    ctx.textAlign = "right";
-    ctx.fillText("PHOTOMATICS NEWSPAPER", w - marginX - Math.round(w * 0.012), barTop + barH * 0.68);
-
-    ctx.fillStyle = "#111827";
-    ctx.textAlign = "center";
-    ctx.font = `700 ${Math.round(w * 0.052)}px Georgia, 'Times New Roman', serif`;
-    ctx.fillText("Photomatics Calender", w / 2, barTop + barH + Math.round(w * 0.058));
-
-    ctx.font = `800 ${Math.round(w * 0.04)}px 'Space Grotesk', sans-serif`;
-    ctx.fillText(String(year), w / 2, barTop + barH + Math.round(w * 0.105));
-
-    // Helper menggambar mini kalender per bulan
-    const months = [
-      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
-    ];
-    const daysHeader = ["S", "M", "T", "W", "T", "F", "S"];
-    const calStartY = Math.round(h * 0.195);
-    const blockH = (h - calStartY - Math.round(h * 0.04)) / 6;
-
-    const drawMonthBlock = (monthIdx, bx, by, bw) => {
-      ctx.fillStyle = "#111827";
-      ctx.textAlign = "center";
-      ctx.font = `800 ${Math.max(8, Math.round(bw * 0.075))}px 'Plus Jakarta Sans', sans-serif`;
-      ctx.fillText(months[monthIdx], bx + bw / 2, by + blockH * 0.14);
-
-      const cellW = bw / 7;
-      const headerY = by + blockH * 0.27;
-      ctx.font = `700 ${Math.max(7, Math.round(cellW * 0.52))}px monospace`;
-      daysHeader.forEach((d, idx) => {
-        ctx.fillText(d, bx + (idx + 0.5) * cellW, headerY);
-      });
-
-      const firstDay = new Date(year, monthIdx, 1).getDay();
-      const totalDays = new Date(year, monthIdx + 1, 0).getDate();
-      const rowStep = (blockH * 0.64) / 6;
-      const gridTop = headerY + blockH * 0.11;
-
-      ctx.font = `500 ${Math.max(7, Math.round(cellW * 0.5))}px monospace`;
-      for (let day = 1; day <= totalDays; day++) {
-        const offset = firstDay + day - 1;
-        const r = Math.floor(offset / 7);
-        const c = offset % 7;
-        ctx.fillText(String(day), bx + (c + 0.5) * cellW, gridTop + r * rowStep);
-      }
-    };
-
-    for (let m = 0; m < 6; m++) {
-      drawMonthBlock(m, leftColX, calStartY + m * blockH, colSideW);
-      drawMonthBlock(m + 6, rightColX, calStartY + m * blockH, colSideW);
-    }
-
-    ctx.restore();
-  },
-
   drawSmiley(ctx, cx, cy, r, fill = "#FACC15") {
     ctx.save();
     ctx.fillStyle = fill;
@@ -435,11 +353,6 @@ Potrek.Renderer = {
   },
 
   drawBackground(ctx, w, h, tpl) {
-    if (tpl.pattern === "newspaper-calendar-2026") {
-      this.drawNewspaperCalendar(ctx, w, h, 2026);
-      return;
-    }
-
     if (tpl.bg2) {
       const grad = ctx.createLinearGradient(0, 0, w, h);
       grad.addColorStop(0, tpl.bg);
@@ -819,27 +732,20 @@ Potrek.Renderer = {
     const layoutCfg = Potrek.Templates.LAYOUTS[this.state.layout] || Potrek.Templates.LAYOUTS["4-strip"];
     const tpl = this.getTemplate();
     const filterCss = this.getFilterCss();
-    const isCalendar2026 = tpl.pattern === "newspaper-calendar-2026";
 
     const isWin95 = tpl.slotStyle === "win95";
     const pad = Math.round(targetWidth * 0.072);
-    const gap = Math.round(targetWidth * (isWin95 ? 0.075 : isCalendar2026 ? 0.022 : 0.045));
+    const gap = Math.round(targetWidth * (isWin95 ? 0.075 : 0.045));
     const topOffset = isWin95 ? Math.round(targetWidth * 0.035) : 0;
-    const footerH = isCalendar2026 ? Math.round(targetWidth * 0.04) : Math.round(targetWidth * 0.22);
+    const footerH = Math.round(targetWidth * 0.22);
 
-    const standardSlotW =
+    const slotW =
       layoutCfg.cols === 1
         ? targetWidth - pad * 2
         : Math.floor((targetWidth - pad * 2 - gap) / 2);
-    const standardSlotH = Math.round(standardSlotW * 0.74);
+    const slotH = Math.round(slotW * 0.74);
 
-    const calTopOffset = isCalendar2026 ? Math.round(targetWidth * 0.28) : 0;
-    const calSlotW = Math.round(targetWidth * 0.44);
-    const calSlotH = Math.round(calSlotW * 0.72);
-
-    const totalH = isCalendar2026
-      ? calTopOffset + layoutCfg.rows * calSlotH + (layoutCfg.rows - 1) * gap + footerH
-      : pad + topOffset + layoutCfg.rows * standardSlotH + (layoutCfg.rows - 1) * gap + footerH;
+    const totalH = pad + topOffset + layoutCfg.rows * slotH + (layoutCfg.rows - 1) * gap + footerH;
 
     canvas.width = targetWidth;
     canvas.height = totalH;
@@ -853,14 +759,8 @@ Potrek.Renderer = {
     for (let i = 0; i < layoutCfg.slots; i++) {
       const col = i % layoutCfg.cols;
       const row = Math.floor(i / layoutCfg.cols);
-      const slotW = isCalendar2026 ? calSlotW : standardSlotW;
-      const slotH = isCalendar2026 ? calSlotH : standardSlotH;
-      const x = isCalendar2026
-        ? Math.round((targetWidth - slotW) / 2)
-        : pad + col * (slotW + gap);
-      const y = isCalendar2026
-        ? calTopOffset + row * (slotH + gap)
-        : pad + topOffset + row * (slotH + gap);
+      const x = pad + col * (slotW + gap);
+      const y = pad + topOffset + row * (slotH + gap);
 
       this.slotRects.push({ index: i, x, y, w: slotW, h: slotH });
 
@@ -871,7 +771,7 @@ Potrek.Renderer = {
         this.traceCloudPath(ctx, x, y, slotW, slotH);
       } else {
         ctx.beginPath();
-        const rad = tpl.slotStyle === "win95" || tpl.slotStyle === "polaroid-thin" || isCalendar2026
+        const rad = tpl.slotStyle === "win95" || tpl.slotStyle === "polaroid-thin"
           ? 2
           : Math.round(targetWidth * (tpl.slotStyle === "rounded-white" ? 0.04 : 0.02));
         ctx.roundRect(x, y, slotW, slotH, rad);
@@ -916,24 +816,22 @@ Potrek.Renderer = {
       }
     }
 
-    if (!isCalendar2026) {
-      const footerCenterY = totalH - footerH * 0.42;
-      ctx.fillStyle = tpl.text;
-      ctx.textAlign = "center";
-      ctx.font = `700 ${Math.round(targetWidth * 0.05)}px 'Space Grotesk', sans-serif`;
-      ctx.fillText(this.state.caption || "POTREK STUDIO", targetWidth / 2, footerCenterY);
+    const footerCenterY = totalH - footerH * 0.42;
+    ctx.fillStyle = tpl.text;
+    ctx.textAlign = "center";
+    ctx.font = `700 ${Math.round(targetWidth * 0.05)}px 'Space Grotesk', sans-serif`;
+    ctx.fillText(this.state.caption || "POTREK STUDIO", targetWidth / 2, footerCenterY);
 
-      if (this.state.showDate) {
-        const today = new Date().toLocaleDateString("id-ID", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric"
-        });
-        ctx.globalAlpha = 0.72;
-        ctx.font = `600 ${Math.round(targetWidth * 0.03)}px 'Plus Jakarta Sans', sans-serif`;
-        ctx.fillText(today, targetWidth / 2, footerCenterY + Math.round(targetWidth * 0.055));
-        ctx.globalAlpha = 1;
-      }
+    if (this.state.showDate) {
+      const today = new Date().toLocaleDateString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      ctx.globalAlpha = 0.72;
+      ctx.font = `600 ${Math.round(targetWidth * 0.03)}px 'Plus Jakarta Sans', sans-serif`;
+      ctx.fillText(today, targetWidth / 2, footerCenterY + Math.round(targetWidth * 0.055));
+      ctx.globalAlpha = 1;
     }
 
     this.stickerRects = [];
